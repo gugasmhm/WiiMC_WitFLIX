@@ -3845,7 +3845,27 @@ static void MenuBrowse(int menu)
 
 				// identified as a playlist, or file is an unrecognized audio or video extension or allowed protocol
 				// parse as a playlist
-				if(!IsAllowedExt(ext) && !(is_http_url(browser.selIndex->file) && wiiIsHlsUrl(browser.selIndex->file)) &&
+				// A verificacao de HLS baixa o endereco e demora. A lista fica
+				// travada nesse tempo, senao o ponteiro passa para outro item e e
+				// ele que acaba sendo carregado.
+				bool isHls = false;
+				if(!IsAllowedExt(ext) && is_http_url(clicked->file) &&
+					(strstr(clicked->file, ".m3u8") || strstr(clicked->file, ".M3U8")))
+				{
+					mainWindow->Append(disabled);
+					mainWindow->SetState(STATE_DISABLED);
+					ShowAction("Loading...");
+					isHls = wiiIsHlsUrl(clicked->file);
+					CancelAction();
+					browser.selIndex = clicked;
+					if(!isHls) // lista de canais: segue o caminho normal
+					{
+						mainWindow->Remove(disabled);
+						mainWindow->SetState(STATE_DEFAULT);
+					}
+				}
+
+				if(!IsAllowedExt(ext) && !isHls &&
 					(browser.selIndex->type == TYPE_PLAYLIST ||
 					IsPlaylistExt(ext) || 
 					!IsAllowedProtocol(browser.selIndex->file) || 
