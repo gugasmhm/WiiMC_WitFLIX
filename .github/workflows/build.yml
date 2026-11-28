@@ -68,13 +68,13 @@ jobs:
         done
 
     - name: Build emulator test
-      run: make -C tools/emu audio.dol
+      run: make -C tools/emu audio.dol && make -C tools/emu cache.dol
 
     - name: Upload emulator test
       uses: actions/upload-artifact@v4
       with:
         name: emu-test
-        path: tools/emu/audio.dol
+        path: tools/emu/*.dol
 
     - name: Copy Wii artifacts
       if: ${{ matrix.image == 'Wii' }}
@@ -104,6 +104,7 @@ jobs:
     - run: |
         sudo apt-get update -qq && sudo apt-get install -y -qq dolphin-emu > /dev/null
         bash tools/emu/run.sh audio.dol 90
+        bash tools/emu/run.sh cache.dol 120
 
   release:
     name: Release
