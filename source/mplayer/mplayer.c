@@ -260,6 +260,8 @@ static int total_frame_cnt;
 // medidas do que realmente aparece na tela (ver wiiVideoStats)
 static int wii_shown, wii_nopic, wii_maxgap_ms, wii_maxav_ms;
 static u64 wii_last_shown;
+static int wii_changed;        // imagens decodificadas diferentes da anterior
+static unsigned wii_last_sum;
 #endif
 static int drop_frame_cnt; // total number of dropped frames
 int benchmark;
@@ -2864,6 +2866,18 @@ static double update_video(int *blit_frame)
             video_time_usage += (GetTimer() - decode_start) * 0.000001;
 #ifdef GEKKO
             if (!decoded_frame) wii_nopic++; // decodificou sem gerar imagem
+            else {
+                // soma alguns pontos do brilho: o decodificador entregou outra imagem?
+                mp_image_t *mpi = decoded_frame;
+                if (mpi->planes[0] && mpi->stride[0] > 0 && mpi->w > 0 && mpi->h > 0) {
+                    unsigned sum = 2166136261u;
+                    int n, points = mpi->w * mpi->h;
+                    for (n = 0; n < points; n += 997)
+                        sum = (sum ^ mpi->planes[0][(n / mpi->w) * mpi->stride[0] + n % mpi->w]) * 16777619u;
+                    if (sum != wii_last_sum) wii_changed++;
+                    wii_last_sum = sum;
+                }
+            }
 #endif
             }
 
@@ -5333,6 +5347,10 @@ static void wiiVideoStats(void)
             snprintf(msg, sizeof(msg), "diag video: %dx%d, %d quadros por 100 s, codec 0x%x, %d kbps",
                      v->disp_w, v->disp_h, (int) (v->fps * 100), (unsigned) v->format, v->i_bps * 8 / 1000);
             wiiHlsDiag(msg);
+            snprintf(msg, sizeof(msg), "diag arquivo: formato %s, decodificador %s",
+                     mpctx->demuxer && mpctx->demuxer->desc ? mpctx->demuxer->desc->name : "?",
+                     v->codec ? v->codec->name : "?");
+            wiiHlsDiag(msg);
             if (mpctx->sh_audio) {
                 sh_audio_t *a = mpctx->sh_audio;
                 snprintf(msg, sizeof(msg), "diag audio: codec 0x%x, %d canais, %d Hz, %d kbps",
@@ -5340,7 +5358,7 @@ static void wiiVideoStats(void)
                 wiiHlsDiag(msg);
             }
         }
-        wii_shown = wii_nopic = wii_maxgap_ms = wii_maxav_ms = 0;
+        wii_shown = wii_nopic = wii_maxgap_ms = wii_maxav_ms = wii_changed = 0;
         wii_last_shown = 0;
         last = now;
         video0 = video_time_usage; vout0 = vout_time_usage; audio0 = audio_time_usage;
@@ -5356,10 +5374,10 @@ static void wiiVideoStats(void)
                  (int) (100.0 * (audio_time_usage - audio0) / secs),
                  (int) cache_fill_status);
         wiiHlsDiag(msg);
-        snprintf(msg, sizeof(msg), "diag tela: mostrados=%d sem_imagem=%d maior_intervalo=%d ms, audio-video=%d ms",
-                 wii_shown, wii_nopic, wii_maxgap_ms, wii_maxav_ms);
+        snprintf(msg, sizeof(msg), "diag tela: mostrados=%d diferentes=%d sem_imagem=%d maior_intervalo=%d ms, audio-video=%d ms",
+                 wii_shown, wii_changed, wii_nopic, wii_maxgap_ms, wii_maxav_ms);
         wiiHlsDiag(msg);
-        wii_shown = wii_nopic = wii_maxgap_ms = wii_maxav_ms = 0;
+        wii_shown = wii_nopic = wii_maxgap_ms = wii_maxav_ms = wii_changed = 0;
         lines++;
         last = now;
         video0 = video_time_usage; vout0 = vout_time_usage; audio0 = audio_time_usage;
