@@ -135,7 +135,7 @@ static int cache_read(cache_vars_t *s, unsigned char *buf, int size)
 {
   int total=0;
 #ifdef GEKKO
-  unsigned wait_start=0;
+  u64 wait_start=0; // o relogio do Wii nao cabe em 32 bits
   int waiting=0;
 #endif
   
