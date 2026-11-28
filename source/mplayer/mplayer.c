@@ -188,6 +188,9 @@ void reinit_video();
 void reinit_audio();
 void load_builtin_codecs();
 static void low_cache_loop(void);
+#ifdef GEKKO
+static void wiiVideoStats(void);
+#endif
 static float timing_sleep(float time_frame);
 static void delete_restore_point(char *_filename, char *_partitionlabel);
 static void save_restore_point(char *_filename, char *_partitionlabel);
@@ -2845,8 +2848,12 @@ static double update_video(int *blit_frame)
             // still frame has been reached, no need to decode
 			if ((in_size > 0 || flush) && !decoded_frame)
 #endif
+            { // chaves: este bloco pode ser o corpo do if acima
+            u64 decode_start = GetTimer();
             decoded_frame = decode_video(sh_video, start, in_size, drop_frame,
                                          sh_video->pts, &full_frame);
+            video_time_usage += (GetTimer() - decode_start) * 0.000001;
+            }
 
 			if (flush && !decoded_frame)
 				return -1;
@@ -4559,6 +4566,9 @@ total_time_usage_start=GetTimer();
                         vout_time_usage += (GetTimer() - t2) * 0.000001;
                     }
                 }
+#ifdef GEKKO
+                wiiVideoStats();
+#endif
 //====================== A-V TIMESTAMP CORRECTION: =========================
 
                 adjust_sync_and_print_status(frame_time_remaining, mpctx->time_frame);
@@ -5281,6 +5291,49 @@ void PauseAndGotoGUI()
 
 	GetRelativeTime(); // ignore time that passed during pause
 }
+
+#ifdef GEKKO
+/* A cada 10 s de um video da internet registra onde o tempo esta sendo gasto. */
+static void wiiVideoStats(void)
+{
+    static u64 last, seen;
+    static double video0, vout0, audio0;
+    static int frames0, drops0, lines;
+    u64 now;
+    char msg[160];
+    sh_video_t *v = mpctx->sh_video;
+
+    if (!v || !filename || !is_http_url(filename))
+        return;
+    now = GetTimerMS();
+    if (!last || now - seen > 3000 || total_frame_cnt < frames0) { // video novo ou voltou do menu
+        if (!last || total_frame_cnt < frames0) {
+            lines = 0;
+            snprintf(msg, sizeof(msg), "diag video: %dx%d, %d quadros por 100 s, codec 0x%x, %d kbps",
+                     v->disp_w, v->disp_h, (int) (v->fps * 100), (unsigned) v->format, v->i_bps * 8 / 1000);
+            wiiHlsDiag(msg);
+        }
+        last = now;
+        video0 = video_time_usage; vout0 = vout_time_usage; audio0 = audio_time_usage;
+        frames0 = total_frame_cnt; drops0 = drop_frame_cnt;
+    }
+    seen = now;
+    if (now - last >= 10000 && lines < 12) {
+        double secs = (double) (now - last) / 1000.0;
+        snprintf(msg, sizeof(msg), "diag video: em %d s: quadros=%d perdidos=%d decodificar=%d%% tela=%d%% audio=%d%% cache=%d%%",
+                 (int) secs, total_frame_cnt - frames0, drop_frame_cnt - drops0,
+                 (int) (100.0 * (video_time_usage - video0) / secs),
+                 (int) (100.0 * (vout_time_usage - vout0) / secs),
+                 (int) (100.0 * (audio_time_usage - audio0) / secs),
+                 (int) cache_fill_status);
+        wiiHlsDiag(msg);
+        lines++;
+        last = now;
+        video0 = video_time_usage; vout0 = vout_time_usage; audio0 = audio_time_usage;
+        frames0 = total_frame_cnt; drops0 = drop_frame_cnt;
+    }
+}
+#endif
 
 static void low_cache_loop(void)
 {

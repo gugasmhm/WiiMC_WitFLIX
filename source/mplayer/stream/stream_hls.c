@@ -176,6 +176,13 @@ static int open_s(stream_t *stream, int mode, void *opts, int *file_format)
 	hls_t *h;
 	int result;
 
+	if (mode == STREAM_READ && (!strncasecmp(stream->url, "http:", 5) || !strncasecmp(stream->url, "https:", 6)))
+	{
+		char msg[80];
+		snprintf(msg, sizeof(msg), "diag player: endereco m3u8=%d letras=%d lista=%d",
+			has_m3u8(stream->url), (int) strlen(stream->url), *file_format == DEMUXER_TYPE_PLAYLIST);
+		io_log(msg);
+	}
 	if (mode != STREAM_READ || *file_format == DEMUXER_TYPE_PLAYLIST
 			|| !has_m3u8(stream->url))
 		return STREAM_UNSUPPORTED;

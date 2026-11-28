@@ -3804,6 +3804,17 @@ static void MenuBrowse(int menu)
 				char ext[7];
 				GetExt(browser.selIndex->file, ext);
 				int numItems = 0;
+				// so numeros no registro: os enderecos podem conter senhas
+				BROWSERENTRY *clicked = browser.selIndex;
+				bool logClick = is_http_url(clicked->file);
+				if (logClick)
+				{
+					char msg[96];
+					snprintf(msg, sizeof(msg), "diag menu: clicou m3u8=%d https=%d letras=%d tipo=%d",
+						strstr(clicked->file, ".m3u8") != NULL, !strncmp(clicked->file, "https:", 6),
+						(int) strlen(clicked->file), clicked->type);
+					wiiHlsDiag(msg);
+				}
 
 				/*if(strncmp(browser.selIndex->file, "http://www.youtube.", 19) == 0)
 				{
@@ -3898,6 +3909,7 @@ static void MenuBrowse(int menu)
 						GetFullPath(browser.selIndex, aux);
 						if(strcmp(loadedFile, aux) == 0)
 						{
+							if (logClick) wiiHlsDiag("diag menu: retomando o video anterior");
 							ResumeMPlayerFile();
 							// wait until MPlayer is ready to take control (or return control)
 							while(!guiShutdown && controlledbygui != 1)
@@ -3918,7 +3930,14 @@ static void MenuBrowse(int menu)
 				mainWindow->SetState(STATE_DISABLED);
 
 				ShowAction("Loading...");
-				if (strstr(loadedFile, ".m3u8")) wiiHlsDiag("diag menu: vai carregar");
+				if (logClick)
+				{
+					char msg[96];
+					snprintf(msg, sizeof(msg), "diag menu: vai carregar m3u8=%d letras=%d mesmo_item=%d itens=%d",
+						strstr(loadedFile, ".m3u8") != NULL, (int) strlen(loadedFile),
+						clicked == browser.selIndex, numItems);
+					wiiHlsDiag(msg);
+				}
 				int res = LoadNewFile();
 				CancelAction();
 
