@@ -127,7 +127,9 @@ extern int getMESS;
 extern int controlledbygui;
 void wiiHlsDiag(const char *msg);
 // tempo maximo sem receber nenhum dado antes de abandonar a leitura
+#ifndef CACHE_STALL_MS
 #define CACHE_STALL_MS 45000
+#endif
 extern int waitReload;
 extern int cntReconnect;
 

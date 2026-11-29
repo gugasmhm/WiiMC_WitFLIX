@@ -7,6 +7,7 @@ audio.dol: audio.elf
 	elf2dol $< $@
 cache.elf: cache.c $(M)/stream/cache2.c
 	$(CC) -O2 -std=gnu99 $(MACHDEP) -DGEKKO -DHW_RVL -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 \
+	  -DCACHE_STALL_MS=5000 -DCACHE_STOP_MS=4000 \
 	  -Wno-incompatible-pointer-types -Wno-implicit-function-declaration -Wno-int-conversion \
 	  -I$(M) -I$(M)/ffmpeg -I$(LIBOGC_INC) -I../../source/utils \
 	  $< $(M)/stream/cache2.c ../../source/utils/mem2_manager.c $(MACHDEP) -L$(LIBOGC_LIB) -logc -lm -o $@

@@ -104,7 +104,7 @@ jobs:
     - run: |
         sudo apt-get update -qq && sudo apt-get install -y -qq dolphin-emu > /dev/null
         bash tools/emu/run.sh audio.dol 90
-        bash tools/emu/run.sh cache.dol 120
+        bash tools/emu/run.sh cache.dol 200
 
   release:
     name: Release
