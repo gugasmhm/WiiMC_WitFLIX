@@ -39,14 +39,15 @@ static int source_fill(stream_t *s, char *buf, int len)
 	if (len > total - produced) len = total - produced;
 	if (len <= 0) return 0;
 	if (stall_at && produced >= stall_at) {
-		int ms;
+		/* copias: o video seguinte muda os valores com esta leitura presa */
+		int ms, limit = stall_ms, hears = stall_hears_abort;
 		stall_at = 0;
-		for (ms = 0; ms < stall_ms; ms += 100) {
-			if (stall_hears_abort && wiiCacheAborting && wiiCacheAborting()) return 0;
+		for (ms = 0; ms < limit; ms += 100) {
+			if (hears && wiiCacheAborting && wiiCacheAborting()) return 0;
 			usleep(100 * 1000);
 		}
 		/* uma parada longa termina como conexao caida */
-		if (stall_ms > 3000) return 0;
+		if (limit > 3000) return 0;
 	}
 	usleep(2000);
 	for (i = 0; i < len; i++) buf[i] = pattern(produced + i);
