@@ -7,6 +7,7 @@
 #include <string.h>
 #include <strings.h>
 #include <unistd.h>
+#include <ogc/lwp_watchdog.h>
 
 #include "mp_msg.h"
 #include "stream.h"
@@ -106,8 +107,10 @@ static int io_read(void *h, char *buf, int len)
 	return recv(c->fd, buf, len, 0);
 }
 
-static int io_aborted(void) { return controlledbygui == 2; }
+int wiiCacheAborting(void);
+static int io_aborted(void) { return controlledbygui == 2 || wiiCacheAborting(); }
 static void io_sleep(int ms) { usleep(ms * 1000); }
+static unsigned long long io_now(void) { return ticks_to_millisecs(gettime()); }
 
 void wiiHlsDiag(const char *msg);
 
@@ -122,7 +125,7 @@ static void io_log(const char *msg)
 
 void wiiHlsDiag(const char *msg) { io_log(msg); }
 
-static const hls_io io = { io_open, io_read, io_close, io_aborted, io_sleep, io_log };
+static const hls_io io = { io_open, io_read, io_close, io_aborted, io_sleep, io_log, io_now };
 
 static int has_m3u8(const char *url)
 {

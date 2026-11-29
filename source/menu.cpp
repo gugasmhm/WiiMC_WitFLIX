@@ -1332,7 +1332,9 @@ static void *GuiThread (void *arg)
 		}
 		
 		// Hack to reconnect radio streams
-		if(waitReload && reloadTimer == 0)
+		if(!waitReload)
+			reloadTimer = 0; // cancelada: a proxima conta do zero
+		else if(reloadTimer == 0)
 			reloadTimer = gettime();
 		if(waitReload && loadedFile[0] != 0 && diff_sec(reloadTimer, gettime()) > 72) {
 			waitReload = 0;

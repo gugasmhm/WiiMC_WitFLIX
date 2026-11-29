@@ -27,6 +27,7 @@ struct hls
 	void *conn;
 	int errors;
 	int stalled_ms;
+	unsigned long long loaded_ms; /* quando a lista foi pedida pela ultima vez */
 	long seg_bytes;               /* diagnostico */
 	int noted;
 };
@@ -261,6 +262,7 @@ static int load(hls_t *h, const char *url, int verbose)
 	char *text, *copy;
 	int height = 0, audio = 0, result;
 
+	h->loaded_ms = h->io.now_ms();
 	snprintf(h->media_url, HLS_URL_MAX, "%s", url);
 	text = fetch(h, url, final_url);
 	if (!text) return HLS_NOT_HLS;
@@ -348,6 +350,7 @@ static int reload(hls_t *h)
 	char *text = NULL;
 	int result = HLS_NOT_HLS;
 
+	h->loaded_ms = h->io.now_ms();
 	/* depois de falhas, volta ao endereco original (sessoes expiram) */
 	if (h->errors >= 3)
 	{
@@ -376,6 +379,7 @@ int hls_read(hls_t *h, char *buf, int len)
 {
 	char url[HLS_URL_MAX], final_url[HLS_URL_MAX];
 	int n, pause;
+	unsigned long long since;
 
 	while (!h->io.aborted())
 	{
@@ -424,7 +428,11 @@ int hls_read(hls_t *h, char *buf, int len)
 
 		if (h->endlist) { h->io.log("diag fim: lista terminou (ENDLIST)"); break; }
 
+		/* meio pedaco entre uma leitura da lista e outra: se os pedacos
+		 * demoraram a baixar, esse tempo ja passou */
 		pause = h->target_ms / 2;
+		since = h->io.now_ms() - h->loaded_ms;
+		pause = since < (unsigned long long) pause ? pause - (int) since : 0;
 		if (!wait_ms(h, pause)) break;
 		h->stalled_ms += pause;
 		if (h->stalled_ms > STALL_LIMIT_MS)

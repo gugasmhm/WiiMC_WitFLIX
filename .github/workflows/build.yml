@@ -16,6 +16,11 @@ jobs:
         cc -O2 -Wall -Werror -o t_chroma tools/tests/test_h264chroma.c source/mplayer/ffmpeg/libavcodec/ppc/h264chroma_swar.c
         ./t_chroma
 
+    - name: Test live HLS reader
+      run: |
+        cc -O1 -Wall -D_GNU_SOURCE -o t_hls tools/tests/test_hls.c source/mplayer/stream/hls_core.c
+        ./t_hls
+
     - name: Build accelerated objects
       run: |
         docker run --rm -v "$PWD":/src -w /src devkitpro/devkitppc:20190212 bash tools/build-paired.sh

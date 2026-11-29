@@ -15,6 +15,7 @@ typedef struct
 	int (*aborted)(void);
 	void (*sleep_ms)(int ms);
 	void (*log)(const char *msg); /* sem URLs: podem conter senhas */
+	unsigned long long (*now_ms)(void);
 } hls_io;
 
 typedef struct hls hls_t;

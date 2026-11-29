@@ -3962,6 +3962,13 @@ stream_cache_min_percent=0.2;
             if ((mpctx->eof = libmpdemux_was_interrupted(PT_NEXT_ENTRY)))
                 goto goto_next_file;
     }
+#ifdef GEKKO
+    else {
+        // sem cache tambem e video novo: cancela a reconexao pendente
+        extern int waitReload;
+        waitReload = 0;
+    }
+#endif
 
 //============ Open DEMUXERS --- DETECT file type =======================
     current_module = "demux_open";

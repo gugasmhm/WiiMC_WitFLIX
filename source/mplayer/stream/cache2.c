@@ -63,6 +63,14 @@ extern unsigned char *global_buffer;
 static void *cachearg = NULL;
 static mutex_t cache_mutex = LWP_MUTEX_NULL;
 int stop_cache_thread = 1;
+// pedido para a leitura em andamento desistir; so a thread do cache o enxerga
+static volatile int cache_abort = 0;
+static lwp_t cache_thread_id = LWP_THREAD_NULL;
+// quanto esperar a thread parar depois de uma desistencia por falta de dados
+#ifndef CACHE_STOP_MS
+#define CACHE_STOP_MS 10000
+#endif
+int wiiCacheAborting(void) { return cache_abort && LWP_GetSelf() == cache_thread_id; }
 extern void SuspendCacheThread();
 extern void ResumeCacheThread();
 extern bool CacheThreadSuspended();
@@ -503,21 +511,28 @@ void cache_uninit(stream_t *s) {
   if(!s->cache_pid) return; 
   if(!CacheThreadSuspended())
   {
-    cache_do_control(s, -2, NULL);
+    // getMESS aqui significa que a leitura desistiu por falta de dados
+    int gave_up = getMESS != 0;
+    u64 start = GetTimerMS();
+
+    getMESS = 0;
+    cache_abort = 1;
+    if(c) c->control = -2;
     stop_cache_thread = 1;
+    if(gave_up) {
+      waitReload = 1; //this flag allows a reload after some time has passed to reconnect stream
+      ++cntReconnect;
+    }
+    // o fluxo so pode ser liberado depois que a thread do cache o largar
     while(!CacheThreadSuspended()) {
-  	  usleep(50);
-	  if(getMESS != 0) { //significant loop
-		//if(getWeird == 8)
-			//getWeird = 9;
-		getMESS = 0;
-		waitReload = 1; //this flag allows a reload after some time has passed to reconnect stream
-		++cntReconnect;
-		//s->eof = 1; //does not make a diff
-		return;
-		//break; //frequent dsi crash
-	  }
-	}
+      usleep(50);
+      if(gave_up && GetTimerMS()-start > CACHE_STOP_MS) {
+        // presa na rede: nao travar o aparelho, e nao liberar o que ela usa
+        s->close = NULL;
+        s->cache_pid = 0;
+        return;
+      }
+    }
   }
   s->cache_pid = 0;
   cachearg = NULL;
@@ -571,6 +586,9 @@ int stream_enable_cache(stream_t *stream,int size,int min,int seek_limit){
   cache_vars_t* s;
 #ifdef GEKKO
   cache_fill_status=-1;
+  // um video novo cancela a reconexao pendente do anterior
+  waitReload = 0;
+  cntReconnect = 0;
 #endif
   if (stream->flags & STREAM_NON_CACHEABLE) {
     //mp_msg(MSGT_CACHE,MSGL_STATUS,"\rThis stream is non-cacheable\n");
@@ -682,6 +700,10 @@ err_out:
 }
 #if defined(PTHREAD_CACHE) || defined(GEKKO)
 static void *ThreadProc( void *s ){
+#ifdef GEKKO
+  cache_thread_id = LWP_GetSelf();
+  cache_abort = 0;
+#endif
 #else
 static void ThreadProc( void *s ){
 #endif
