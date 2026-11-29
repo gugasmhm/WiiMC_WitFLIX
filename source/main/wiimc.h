@@ -12,9 +12,9 @@
 #include "network.h"
 #include "player_events.h" // what MPlayer calls in WiiMC
 
-#define APPNAME			"WiiMC+"
+#define APPNAME			"WitFLIX"
 #define APPVERSION		"1.0.0"
-#define APPFOLDER		"wiimcplus"
+#define APPFOLDER		"witflix"
 
 // HTTP User-Agent ("WiiMC/3.1.0 (IOSxx)"). It is kept as the one of WiiMC 3.1.0
 // on purpose: some services (e.g. RiiTube) may recognise it, so it must not
