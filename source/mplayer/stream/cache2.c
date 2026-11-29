@@ -133,7 +133,6 @@ static void cache_flush(cache_vars_t *s)
 
 extern int getMESS;
 extern int controlledbygui;
-void wiiHlsDiag(const char *msg);
 // tempo maximo sem receber nenhum dado antes de abandonar a leitura
 #ifndef CACHE_STALL_MS
 #define CACHE_STALL_MS 45000
@@ -167,7 +166,6 @@ static int cache_read(cache_vars_t *s, unsigned char *buf, int size)
 #ifdef GEKKO
 	if(!waiting) { waiting=1; wait_start=GetTimerMS(); }
 	else if(GetTimerMS()-wait_start > CACHE_STALL_MS) {
-		wiiHlsDiag("diag cache: sem dados por tempo demais, desistindo");
 		getMESS = 1;
 		break;
 	}
@@ -210,17 +208,7 @@ static int cache_read(cache_vars_t *s, unsigned char *buf, int size)
     	continue;
 	}
 #ifdef GEKKO
-	if(waiting) {
-		unsigned ms=GetTimerMS()-wait_start;
-		static int logged=0;
-		waiting=0;
-		if(ms>800 && logged<40) {
-			char msg[64];
-			snprintf(msg,sizeof(msg),"diag cache: esperou %u ms por dados",ms);
-			wiiHlsDiag(msg);
-			logged++;
-		}
-	}
+	waiting=0; // chegaram dados
 #endif
     memcpy(buf,&s->buffer[pos],newb);
     buf+=newb;
@@ -599,13 +587,6 @@ int stream_enable_cache(stream_t *stream,int size,int min,int seek_limit){
     LWP_MutexInit(&cache_mutex, false);	
 #endif
   s=cache_init(size,ss);
-#ifdef GEKKO
-  {
-    char msg[64];
-    snprintf(msg,sizeof(msg), s ? "diag cache: ligado, %d KB" : "diag cache: FALHOU ao criar (%d KB)", size/1024);
-    wiiHlsDiag(msg);
-  }
-#endif
   if(s == NULL) return -1;
   stream->cache_data=s;
   s->stream=stream; // callback

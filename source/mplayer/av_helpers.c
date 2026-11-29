@@ -18,8 +18,6 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include <stdio.h>
-#include <string.h>
 #include "libavcodec/avcodec.h"
 #include "libavformat/avformat.h"
 #include "mp_msg.h"
@@ -27,35 +25,6 @@
 
 int avcodec_initialized;
 int avformat_initialized;
-
-#ifdef GEKKO
-void wiiHlsDiag(const char *msg);
-int wii_codec_messages; // mensagens do decodificador desde a ultima medida
-
-/* Registra os primeiros tipos de aviso do decodificador. Vai so o texto fixo,
- * sem os valores, que poderiam conter enderecos. */
-static void wiiCodecMessage(void *ptr, int level, const char *fmt)
-{
-    static const char *seen[16];
-    static int count;
-    AVClass *avc = ptr ? *(AVClass **) ptr : NULL;
-    char msg[160];
-    int i;
-
-    if (level > AV_LOG_INFO || !avc || strcmp(avc->class_name, "AVCodecContext"))
-        return;
-    wii_codec_messages++;
-    for (i = 0; i < count; i++)
-        if (seen[i] == fmt)
-            return;
-    if (count >= 16)
-        return;
-    seen[count++] = fmt;
-    snprintf(msg, sizeof(msg), "diag decodificador (nivel %d): %s", level, fmt);
-    msg[strcspn(msg, "\r\n")] = 0;
-    wiiHlsDiag(msg);
-}
-#endif
 
 static void mp_msp_av_log_callback(void *ptr, int level, const char *fmt,
                                    va_list vl)
@@ -97,9 +66,6 @@ static void mp_msp_av_log_callback(void *ptr, int level, const char *fmt,
         }
     }
 
-#ifdef GEKKO
-    wiiCodecMessage(ptr, level, fmt);
-#endif
     if (!mp_msg_test(type, mp_level)) return;
 
     if(print_prefix && avc) {

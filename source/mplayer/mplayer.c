@@ -17,8 +17,6 @@
  */
 
 #include "../utils/tls.h"
-void wiiHlsDiag(const char *msg);
-#define HLS_MARK(m) do { if (filename && is_http_url(filename) && strstr(filename, ".m3u8")) wiiHlsDiag(m); } while (0)
 #include "config.h"
 
 #include <errno.h>
@@ -188,9 +186,6 @@ void reinit_video();
 void reinit_audio();
 void load_builtin_codecs();
 static void low_cache_loop(void);
-#ifdef GEKKO
-static void wiiVideoStats(void);
-#endif
 static float timing_sleep(float time_frame);
 static void delete_restore_point(char *_filename, char *_partitionlabel);
 static void save_restore_point(char *_filename, char *_partitionlabel);
@@ -256,15 +251,6 @@ double vout_time_usage;
 static double audio_time_usage;
 static int total_time_usage_start;
 static int total_frame_cnt;
-#ifdef GEKKO
-// medidas do que realmente aparece na tela (ver wiiVideoStats)
-static int wii_shown, wii_nopic, wii_maxgap_ms, wii_maxav_ms;
-static u64 wii_last_shown;
-static int wii_changed;        // imagens decodificadas diferentes da anterior
-static unsigned wii_last_sum;
-static int wii_keyframes;      // imagens do tipo I (quadro chave)
-extern int wii_codec_messages;
-#endif
 static int drop_frame_cnt; // total number of dropped frames
 int benchmark;
 
@@ -2407,10 +2393,6 @@ static void adjust_sync_and_print_status(int between_frames, float timing_error)
             // not a good idea to do A-V correction with with bogus values
             if (a_pts == MP_NOPTS_VALUE || v_pts == MP_NOPTS_VALUE)
                 AV_delay = 0;
-#ifdef GEKKO
-            if (abs((int) (AV_delay * 1000)) > abs(wii_maxav_ms))
-                wii_maxav_ms = (int) (AV_delay * 1000);
-#endif
 			//find_prob = AV_delay;
          //   if (AV_delay > 0.5 && drop_frame_cnt > 50 && drop_message == 0) {
           //      ++drop_message;
@@ -2861,28 +2843,8 @@ static double update_video(int *blit_frame)
             // still frame has been reached, no need to decode
 			if ((in_size > 0 || flush) && !decoded_frame)
 #endif
-            { // chaves: este bloco pode ser o corpo do if acima
-            u64 decode_start = GetTimer();
             decoded_frame = decode_video(sh_video, start, in_size, drop_frame,
                                          sh_video->pts, &full_frame);
-            video_time_usage += (GetTimer() - decode_start) * 0.000001;
-#ifdef GEKKO
-            if (!decoded_frame) wii_nopic++; // decodificou sem gerar imagem
-            else {
-                // soma alguns pontos do brilho: o decodificador entregou outra imagem?
-                mp_image_t *mpi = decoded_frame;
-                if (mpi->planes[0] && mpi->stride[0] > 0 && mpi->w > 0 && mpi->h > 0) {
-                    unsigned sum = 2166136261u;
-                    int n, points = mpi->w * mpi->h;
-                    for (n = 0; n < points; n += 997)
-                        sum = (sum ^ mpi->planes[0][(n / mpi->w) * mpi->stride[0] + n % mpi->w]) * 16777619u;
-                    if (sum != wii_last_sum) wii_changed++;
-                    wii_last_sum = sum;
-                    if (mpi->pict_type == 1) wii_keyframes++;
-                }
-            }
-#endif
-            }
 
 			if (flush && !decoded_frame)
 				return -1;
@@ -3838,7 +3800,6 @@ audio_delay=0;
   else
   	stream_cache_size=orig_stream_cache_size;
 #endif
-    HLS_MARK("diag etapa: abrindo o fluxo");
     mpctx->stream  = open_stream(filename, 0, &mpctx->file_format);
     if (!mpctx->stream) { // error...
         mpctx->eof = libmpdemux_was_interrupted(PT_NEXT_ENTRY);
@@ -3953,11 +3914,9 @@ goto_enable_cache:
 #ifdef GEKKO
 stream_cache_min_percent=0.2;
 #endif
-        HLS_MARK("diag etapa: enchendo o cache");
         res = stream_enable_cache(mpctx->stream, stream_cache_size * 1024,
                                   stream_cache_size * 1024 * (stream_cache_min_percent / 100.0),
                                   stream_cache_size * 1024 * (stream_cache_seek_min_percent / 100.0));
-        HLS_MARK(res == 1 ? "diag etapa: cache pronto" : "diag etapa: SEM cache");
         if (res == 0)
             if ((mpctx->eof = libmpdemux_was_interrupted(PT_NEXT_ENTRY)))
                 goto goto_next_file;
@@ -3973,9 +3932,7 @@ stream_cache_min_percent=0.2;
 //============ Open DEMUXERS --- DETECT file type =======================
     current_module = "demux_open";
 
-    HLS_MARK("diag etapa: detectando o formato");
     mpctx->demuxer = demux_open(mpctx->stream, mpctx->file_format, audio_id, video_id, dvdsub_id, filename);
-    HLS_MARK(mpctx->demuxer ? "diag etapa: formato detectado" : "diag etapa: formato nao reconhecido");
 
     // HACK to get MOV Reference Files working
     if (mpctx->demuxer && mpctx->demuxer->type == DEMUXER_TYPE_PLAYLIST) {
@@ -4071,7 +4028,6 @@ stream_cache_min_percent=0.2;
     }
     // select audio stream
     select_audio(mpctx->demuxer, audio_id, audio_lang);
-    HLS_MARK("diag etapa: audio escolhido");
 
     // DUMP STREAMS:
     if ((stream_dump_type) && (stream_dump_type < 4)) {
@@ -4135,7 +4091,6 @@ stream_cache_min_percent=0.2;
 
     if (mpctx->sh_video) {
         current_module = "video_read_properties";
-        HLS_MARK("diag etapa: lendo propriedades do video");
         if (!video_read_properties(mpctx->sh_video)) {
             mp_msg(MSGT_CPLAYER, MSGL_ERR, MSGTR_CannotReadVideoProperties);
             mpctx->sh_video = mpctx->d_video->sh = NULL;
@@ -4165,18 +4120,6 @@ stream_cache_min_percent=0.2;
             }
         }
     }
-
-#ifdef GEKKO
-    if (mpctx->stream && mpctx->file_format == DEMUXER_TYPE_MPEG_TS && is_http_url(filename)) {
-        char msg[128];
-        sh_video_t *v = mpctx->sh_video;
-        sh_audio_t *a = mpctx->sh_audio;
-        snprintf(msg, sizeof(msg), "diag formato: video=%s 0x%x %dx%d, audio=%s 0x%x %d canais",
-                 v ? "sim" : "nao", v ? v->format : 0, v ? v->disp_w : 0, v ? v->disp_h : 0,
-                 a ? "sim" : "nao", a ? a->format : 0, a ? a->channels : 0);
-        wiiHlsDiag(msg);
-    }
-#endif
 
     if (!mpctx->sh_video && !mpctx->sh_audio) {
         mp_msg(MSGT_CPLAYER, MSGL_FATAL, MSGTR_NoStreamFound);
@@ -4593,15 +4536,6 @@ total_time_usage_start=GetTimer();
 							//mpctx->video_out->flip_page();
                         if (vo_config_count) {
 							mpctx->video_out->flip_page();
-#ifdef GEKKO
-							{
-								u64 now_ms = GetTimerMS();
-								if (wii_last_shown && (int) (now_ms - wii_last_shown) > wii_maxgap_ms)
-									wii_maxgap_ms = (int) (now_ms - wii_last_shown);
-								wii_last_shown = now_ms;
-								wii_shown++;
-							}
-#endif
 							// 60fps duplication setting.
 							//if (dup_frames == 1 && mpctx->sh_video->fps > 28 && mpctx->sh_video->fps < 31)
 								//mpctx->video_out->flip_page();
@@ -4611,9 +4545,6 @@ total_time_usage_start=GetTimer();
                         vout_time_usage += (GetTimer() - t2) * 0.000001;
                     }
                 }
-#ifdef GEKKO
-                wiiVideoStats();
-#endif
 //====================== A-V TIMESTAMP CORRECTION: =========================
 
                 adjust_sync_and_print_status(frame_time_remaining, mpctx->time_frame);
@@ -4888,14 +4819,6 @@ total_time_usage_start=GetTimer();
     }
 
 goto_next_file:  // don't jump here after ao/vo/getch initialization!
-
-#ifdef GEKKO
-    if (filename && is_http_url(filename) && strstr(filename, ".m3u8")) {
-        char msg[64];
-        snprintf(msg, sizeof(msg), "diag player: encerrou, eof=%d", mpctx->eof);
-        wiiHlsDiag(msg);
-    }
-#endif
 
     mp_msg(MSGT_CPLAYER, MSGL_INFO, "\n");
 
@@ -5336,69 +5259,6 @@ void PauseAndGotoGUI()
 
 	GetRelativeTime(); // ignore time that passed during pause
 }
-
-#ifdef GEKKO
-/* A cada 10 s de um video da internet registra onde o tempo esta sendo gasto. */
-static void wiiVideoStats(void)
-{
-    static u64 last, seen;
-    static double video0, vout0, audio0;
-    static int frames0, drops0, lines;
-    u64 now;
-    char msg[160];
-    sh_video_t *v = mpctx->sh_video;
-
-    if (!v || !filename || !is_http_url(filename))
-        return;
-    now = GetTimerMS();
-    if (!last || now - seen > 3000 || total_frame_cnt < frames0) { // video novo ou voltou do menu
-        if (!last || total_frame_cnt < frames0) {
-            lines = 0;
-            snprintf(msg, sizeof(msg), "diag video: %dx%d, %d quadros por 100 s, codec 0x%x, %d kbps",
-                     v->disp_w, v->disp_h, (int) (v->fps * 100), (unsigned) v->format, v->i_bps * 8 / 1000);
-            wiiHlsDiag(msg);
-            snprintf(msg, sizeof(msg), "diag arquivo: formato %s, decodificador %s",
-                     mpctx->demuxer && mpctx->demuxer->desc ? mpctx->demuxer->desc->name : "?",
-                     v->codec ? v->codec->name : "?");
-            wiiHlsDiag(msg);
-            if (mpctx->sh_audio) {
-                sh_audio_t *a = mpctx->sh_audio;
-                snprintf(msg, sizeof(msg), "diag audio: codec 0x%x, %d canais, %d Hz, %d kbps",
-                         (unsigned) a->format, a->channels, a->samplerate, a->i_bps * 8 / 1000);
-                wiiHlsDiag(msg);
-            }
-        }
-        wii_shown = wii_nopic = wii_maxgap_ms = wii_maxav_ms = wii_changed = 0;
-        wii_keyframes = wii_codec_messages = 0;
-        wii_last_shown = 0;
-        last = now;
-        video0 = video_time_usage; vout0 = vout_time_usage; audio0 = audio_time_usage;
-        frames0 = total_frame_cnt; drops0 = drop_frame_cnt;
-    }
-    seen = now;
-    if (now - last >= 10000 && lines < 12) {
-        double secs = (double) (now - last) / 1000.0;
-        snprintf(msg, sizeof(msg), "diag video: em %d s: quadros=%d perdidos=%d decodificar=%d%% tela=%d%% audio=%d%% cache=%d%%",
-                 (int) secs, total_frame_cnt - frames0, drop_frame_cnt - drops0,
-                 (int) (100.0 * (video_time_usage - video0) / secs),
-                 (int) (100.0 * (vout_time_usage - vout0) / secs),
-                 (int) (100.0 * (audio_time_usage - audio0) / secs),
-                 (int) cache_fill_status);
-        wiiHlsDiag(msg);
-        snprintf(msg, sizeof(msg), "diag tela: mostrados=%d diferentes=%d sem_imagem=%d maior_intervalo=%d ms, audio-video=%d ms",
-                 wii_shown, wii_changed, wii_nopic, wii_maxgap_ms, wii_maxav_ms);
-        wiiHlsDiag(msg);
-        snprintf(msg, sizeof(msg), "diag quadros: chave=%d avisos_do_decodificador=%d", wii_keyframes, wii_codec_messages);
-        wiiHlsDiag(msg);
-        wii_shown = wii_nopic = wii_maxgap_ms = wii_maxav_ms = wii_changed = 0;
-        wii_keyframes = wii_codec_messages = 0;
-        lines++;
-        last = now;
-        video0 = video_time_usage; vout0 = vout_time_usage; audio0 = audio_time_usage;
-        frames0 = total_frame_cnt; drops0 = drop_frame_cnt;
-    }
-}
-#endif
 
 static void low_cache_loop(void)
 {

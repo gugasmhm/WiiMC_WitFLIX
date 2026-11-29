@@ -25,7 +25,6 @@ void ResumeCacheThread(void) { LWP_ResumeThread(cthread); }
 bool CacheThreadSuspended(void) { return LWP_ThreadIsSuspended(cthread) ? true : false; }
 void CheckMplayerNetwork(void) {}
 void ShowProgress(const char *msg, int done, int total) {}
-void wiiHlsDiag(const char *msg) { SYS_Report("EMUTEST info %s\n", msg); }
 void mp_msg(int mod, int lev, const char *format, ...) {}
 int stream_check_interrupt(int time) { usleep(time * 1000); return 0; }
 
