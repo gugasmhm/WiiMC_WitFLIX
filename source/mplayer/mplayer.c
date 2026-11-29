@@ -262,6 +262,8 @@ static int wii_shown, wii_nopic, wii_maxgap_ms, wii_maxav_ms;
 static u64 wii_last_shown;
 static int wii_changed;        // imagens decodificadas diferentes da anterior
 static unsigned wii_last_sum;
+static int wii_keyframes;      // imagens do tipo I (quadro chave)
+extern int wii_codec_messages;
 #endif
 static int drop_frame_cnt; // total number of dropped frames
 int benchmark;
@@ -2876,6 +2878,7 @@ static double update_video(int *blit_frame)
                         sum = (sum ^ mpi->planes[0][(n / mpi->w) * mpi->stride[0] + n % mpi->w]) * 16777619u;
                     if (sum != wii_last_sum) wii_changed++;
                     wii_last_sum = sum;
+                    if (mpi->pict_type == 1) wii_keyframes++;
                 }
             }
 #endif
@@ -5359,6 +5362,7 @@ static void wiiVideoStats(void)
             }
         }
         wii_shown = wii_nopic = wii_maxgap_ms = wii_maxav_ms = wii_changed = 0;
+        wii_keyframes = wii_codec_messages = 0;
         wii_last_shown = 0;
         last = now;
         video0 = video_time_usage; vout0 = vout_time_usage; audio0 = audio_time_usage;
@@ -5377,7 +5381,10 @@ static void wiiVideoStats(void)
         snprintf(msg, sizeof(msg), "diag tela: mostrados=%d diferentes=%d sem_imagem=%d maior_intervalo=%d ms, audio-video=%d ms",
                  wii_shown, wii_changed, wii_nopic, wii_maxgap_ms, wii_maxav_ms);
         wiiHlsDiag(msg);
+        snprintf(msg, sizeof(msg), "diag quadros: chave=%d avisos_do_decodificador=%d", wii_keyframes, wii_codec_messages);
+        wiiHlsDiag(msg);
         wii_shown = wii_nopic = wii_maxgap_ms = wii_maxav_ms = wii_changed = 0;
+        wii_keyframes = wii_codec_messages = 0;
         lines++;
         last = now;
         video0 = video_time_usage; vout0 = vout_time_usage; audio0 = audio_time_usage;
