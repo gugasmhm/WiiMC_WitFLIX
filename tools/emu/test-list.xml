@@ -1,7 +1,0 @@
-<folder name="TESTE LISTA FIXA">
-	<link name="Radio de teste" addr="http://ice1.somafm.com/groovesalad-128-mp3" />
-</folder>
-<folder name="TVBOX IPTV">
-	<link name="Lista de teste" addr="http://example.invalid/lista.m3u" />
-</folder>
-<link name="BUSCAR" type="search" addr="http://example.invalid/busca?q=" />
