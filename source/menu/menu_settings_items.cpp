@@ -483,10 +483,14 @@ static void VideosFolderChange()
 }
 static void VideosFolderValue(char *out, int len) { V("%s", WiiSettings.videosFolder); }
 
+static void HeavyWarningChange() { WiiSettings.heavyWarning ^= 1; }
+static void HeavyWarningValue(char *out, int len) { V("%s", WiiSettings.heavyWarning ? "On" : "Off"); }
+
 static const SettingItem videoItems[] = {
 	{ "Audio Language",          false, NULL, AudioLanguageChange, AudioLanguageValue },
 	{ "Auto-Resume",             false, NULL, AutoResumeChange,    AutoResumeValue },
 	{ "Auto-Play Next Video",    false, NULL, AutoPlayChange,      AutoPlayValue },
+	{ "Heavy Video Warning",     false, NULL, HeavyWarningChange,  HeavyWarningValue },
 	{ "Skip Backward",           true,  NULL, SkipBackChange,      SkipBackValue },
 	{ "Skip Forward",            true,  NULL, SkipFwdChange,       SkipFwdValue },
 	{ "Audio Delay",             true,  NULL, AudioDelayChange,    AudioDelayValue },

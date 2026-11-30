@@ -1191,3 +1191,18 @@ msgstr "Sem dados"
 
 msgid "Server not responding"
 msgstr "O servidor não responde"
+
+msgid "Heavy Video Warning"
+msgstr "Aviso de vídeo pesado"
+
+msgid "Audio Track"
+msgstr "Faixa de áudio"
+
+msgid "Subtitle Track"
+msgstr "Legenda"
+
+msgid "AUDIO"
+msgstr "ÁUDIO"
+
+msgid "SUBS"
+msgstr "LEG."

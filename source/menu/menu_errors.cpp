@@ -13,6 +13,7 @@
 #include "menu.h"
 #include "menu_internal.h"
 #include "wiimc.h"
+#include "settings.h"
 #include "utils/gettext.h"
 
 // Set by MPlayer (mplayer.c, http.c) when a file is refused, fails or stops.
@@ -70,6 +71,15 @@ bool ShowVideoError()
 	char msg[512];
 	const char *title = "Error";
 	bool online = IsOnlineStream(loadedFile[0] ? loadedFile : lastLoadFile);
+
+	// WitFLIX: warning turned off. A video larger than the textures still
+	// does not play (it would crash the Wii), it just goes back quietly.
+	if(!WiiSettings.heavyWarning && (wii_error == 1 || wii_error == 2))
+	{
+		SaveDebugLog("video too heavy (warning turned off)", loadedFile[0] ? loadedFile : lastLoadFile);
+		wii_error = 0;
+		return true;
+	}
 
 	switch(wii_error)
 	{

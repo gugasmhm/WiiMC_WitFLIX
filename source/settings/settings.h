@@ -218,6 +218,7 @@ struct SWiiSettings {
 	int 	onlineFrameDrop;  // FRAMEDROPPING_* for Online Media videos (default Always)
 	int 	onlineSkipLoop;   // 1 = skip the deblocking filter (faster)
 	int 	onlineStopSlow;   // 1 = stop a channel the Wii cannot play in time
+	int 	heavyWarning;     // 0 = never show "video too heavy" (WitFLIX)
 	int 	onlineCheckCerts; // https: 1 = refuse a site whose certificate is not valid (tls_check_certs)
 	char	onlinemediaFolder[MAXPATHLEN];
 	char	listsFolder[MAXPATHLEN]; // "My Lists": "" = <WiiMC folder>/lists

@@ -26,6 +26,7 @@
 #include "settings.h"
 #include "fileop.h"
 #include "input.h"
+#include "mplayer/input/input.h" // MP_CMD_* (WitFLIX)
 #include "filebrowser.h"
 
 extern unsigned guiDelay;
@@ -67,6 +68,14 @@ static GuiButton *videobarPauseBtn = NULL;
 static GuiButton *videobarForwardBtn = NULL;
 static GuiButton *videobarPrevBtn = NULL;
 static GuiButton *videobarNextBtn = NULL;
+
+// WitFLIX: audio and subtitle track
+static GuiButton *videobarAudioBtn = NULL;
+static GuiButton *videobarSubBtn = NULL;
+static GuiText *videobarAudioTxt = NULL;
+static GuiText *videobarSubTxt = NULL;
+static GuiTooltip *videobarAudioTip = NULL;
+static GuiTooltip *videobarSubTip = NULL;
 
 static GuiText *videobarTime = NULL;
 static GuiText *videobarDropped = NULL;
@@ -395,6 +404,36 @@ static void VideoForwardCallback(void *ptr)
 	}
 }
 
+// WitFLIX: next audio track / next subtitle (the last one is "off").
+// MPlayer writes the chosen track on the screen.
+static void VideoAudioTrackCallback(void *ptr)
+{
+	GuiButton *b = (GuiButton *)ptr;
+	if(b->GetState() == STATE_CLICKED)
+	{
+		b->ResetState();
+		ShutoffRumble();
+		if(!Player_IsPaused())
+		{
+			Player_SetProperty(MP_CMD_SWITCH_AUDIO, 0);
+			if(!IsWebAddress(loadedFile))
+				Player_Sync(); // switching leaves a small A-V offset
+		}
+	}
+}
+
+static void VideoSubtitleCallback(void *ptr)
+{
+	GuiButton *b = (GuiButton *)ptr;
+	if(b->GetState() == STATE_CLICKED)
+	{
+		b->ResetState();
+		ShutoffRumble();
+		if(!Player_IsPaused())
+			Player_SetProperty(MP_CMD_SUB_SELECT, 0);
+	}
+}
+
 // ---------------------------------------------------------------------------
 // called by menu.cpp
 // ---------------------------------------------------------------------------
@@ -580,21 +619,49 @@ void SetupVideobar()
 	videobarForwardBtn->SetUpdateCallback(VideoForwardCallback);
 	videobarForwardBtn->SetEffectGrow();
 	
+	videobarAudioTxt = new GuiText("AUDIO", 14, (GXColor){255, 200, 70, 255});
+	videobarAudioTxt->SetAlignment(ALIGN_CENTRE, ALIGN_MIDDLE);
+	videobarAudioTip = new GuiTooltip("Audio Track");
+	videobarAudioTip->SetAbove(true);
+	videobarAudioBtn = new GuiButton(52, 40);
+	videobarAudioBtn->SetPosition(54, 4);
+	videobarAudioBtn->SetAlignment(ALIGN_LEFT, ALIGN_TOP);
+	videobarAudioBtn->SetLabel(videobarAudioTxt);
+	videobarAudioBtn->SetTooltip(videobarAudioTip);
+	videobarAudioBtn->SetTrigger(trigA);
+	videobarAudioBtn->SetSelectable(false);
+	videobarAudioBtn->SetUpdateCallback(VideoAudioTrackCallback);
+	videobarAudioBtn->SetEffectGrow();
+
+	videobarSubTxt = new GuiText("SUBS", 14, (GXColor){255, 200, 70, 255});
+	videobarSubTxt->SetAlignment(ALIGN_CENTRE, ALIGN_MIDDLE);
+	videobarSubTip = new GuiTooltip("Subtitle Track");
+	videobarSubTip->SetAbove(true);
+	videobarSubBtn = new GuiButton(52, 40);
+	videobarSubBtn->SetPosition(110, 4);
+	videobarSubBtn->SetAlignment(ALIGN_LEFT, ALIGN_TOP);
+	videobarSubBtn->SetLabel(videobarSubTxt);
+	videobarSubBtn->SetTooltip(videobarSubTip);
+	videobarSubBtn->SetTrigger(trigA);
+	videobarSubBtn->SetSelectable(false);
+	videobarSubBtn->SetUpdateCallback(VideoSubtitleCallback);
+	videobarSubBtn->SetEffectGrow();
+
 	videobarTime = new GuiText(NULL, 16, (GXColor){255, 255, 255, 255});
 	videobarTime->SetAlignment(ALIGN_RIGHT, ALIGN_TOP);
 	videobarTime->SetPosition(-20, 14);
 	
 	videobarDropped = new GuiText(NULL, 16, (GXColor){255, 255, 255, 255});
 	videobarDropped->SetAlignment(ALIGN_LEFT, ALIGN_TOP);
-	videobarDropped->SetPosition(50, 12);
+	videobarDropped->SetPosition(50, -36);
 	
 	videobarMemory = new GuiText(NULL, 14, (GXColor){255, 255, 255, 255});
 	videobarMemory->SetAlignment(ALIGN_LEFT, ALIGN_TOP);
-	videobarMemory->SetPosition(50, 0);
+	videobarMemory->SetPosition(50, -52);
 	
 	videobarFPS = new GuiText(NULL, 14, (GXColor){255, 255, 255, 255});
 	videobarFPS->SetAlignment(ALIGN_LEFT, ALIGN_TOP);
-	videobarFPS->SetPosition(50, 28);
+	videobarFPS->SetPosition(50, -20);
 
 	videobar = new GuiWindow(560, 80);
 
@@ -617,6 +684,8 @@ void SetupVideobar()
 	videobar->Append(videobarForwardBtn);
 	videobar->Append(videobarPrevBtn);
 	videobar->Append(videobarNextBtn);
+	videobar->Append(videobarAudioBtn);
+	videobar->Append(videobarSubBtn);
 	videobar->Append(videobarTime);
 	videobar->Append(videobarDropped);
 	videobar->Append(videobarMemory);

@@ -401,6 +401,7 @@ prepareSettingsData ()
 	createXMLSetting("onlineQuality", "TV channel quality (0 lowest, 1 360p, 2 480p, 3 720p, 4 highest)", toStr(WiiSettings.onlineQuality));
 	createXMLSetting("onlineFrameDrop", "Online Media frame dropping (0 off, 1 auto, 2 always)", toStr(WiiSettings.onlineFrameDrop));
 	createXMLSetting("onlineSkipLoop", "Online Media: skip deblocking filter", toStr(WiiSettings.onlineSkipLoop));
+	createXMLSetting("heavyWarning", "Warn about videos too heavy for the Wii", toStr(WiiSettings.heavyWarning));
 	createXMLSetting("onlineStopSlow", "Online Media: stop channels too heavy for the Wii", toStr(WiiSettings.onlineStopSlow));
 	createXMLSetting("onlineCheckCerts", "https: refuse sites with a certificate that is not valid (0/1)", toStr(WiiSettings.onlineCheckCerts));
 	createXMLSetting("onlinemediaFolder", "Online media folder", WiiSettings.onlinemediaFolder);
@@ -597,6 +598,7 @@ void DefaultSettings ()
 	WiiSettings.onlineQuality = ONLINE_QUALITY_360;
 	WiiSettings.onlineFrameDrop = FRAMEDROPPING_ALWAYS;
 	WiiSettings.onlineSkipLoop = 1;
+	WiiSettings.heavyWarning = 1;
 	WiiSettings.onlineStopSlow = 1;
 	WiiSettings.onlineCheckCerts = 0; // the user's choice: open them anyway (fix224)
 	WiiSettings.onlinemediaFolder[0] = 0;
@@ -788,6 +790,8 @@ static void FixInvalidSettings()
 		WiiSettings.onlineFrameDrop = FRAMEDROPPING_ALWAYS;
 	if(WiiSettings.onlineSkipLoop != 0 && WiiSettings.onlineSkipLoop != 1)
 		WiiSettings.onlineSkipLoop = 1;
+	if(WiiSettings.heavyWarning != 0 && WiiSettings.heavyWarning != 1)
+		WiiSettings.heavyWarning = 1;
 	if(WiiSettings.onlineStopSlow != 0 && WiiSettings.onlineStopSlow != 1)
 		WiiSettings.onlineStopSlow = 1;
 	if(WiiSettings.onlineCheckCerts != 0 && WiiSettings.onlineCheckCerts != 1)
@@ -1144,6 +1148,7 @@ static bool LoadSettingsFile(char * filepath)
 				loadXMLSetting(&WiiSettings.onlineQuality, "onlineQuality");
 				loadXMLSetting(&WiiSettings.onlineFrameDrop, "onlineFrameDrop");
 				loadXMLSetting(&WiiSettings.onlineSkipLoop, "onlineSkipLoop");
+				loadXMLSetting(&WiiSettings.heavyWarning, "heavyWarning");
 				loadXMLSetting(&WiiSettings.onlineStopSlow, "onlineStopSlow");
 				loadXMLSetting(&WiiSettings.onlineCheckCerts, "onlineCheckCerts");
 				loadXMLSetting(WiiSettings.onlinemediaFolder, "onlinemediaFolder", sizeof(WiiSettings.onlinemediaFolder));
