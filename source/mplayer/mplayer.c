@@ -180,9 +180,6 @@ static volatile int wii_anim_run;
 static void wii_anim_stop(void);
 static volatile int wii_last_was_video;
 static int wii_loading_shown;
-bool ftpReconnectPath(const char* path);
-void ftpGetStats(char *buf, int len);
-void ftpResetStats(void);
 void PauseAndGotoGUI();
 bool FindNextFile(bool load);
 void SetMPlayerSettings();
@@ -3918,7 +3915,6 @@ audio_delay=0;
 #ifdef GEKKO
     wii_vcodec_fail_fourcc = 0;
     errno = 0;
-    ftpResetStats(); // debug counters are per file
     cache_debug_reset();
     cache_dbg_enable = -9; // "not attempted" until stream_enable_cache runs
     wii_net_error = 0;
@@ -5701,12 +5697,11 @@ static void wii_resume_network(unsigned int paused_ms)
 	char txt[16];
 	int draws;
 
-	int is_ftp = !strncmp(fileplaying, "ftp", 3); // FTP devices: ftp1:, ftp2: ...
 	int is_http = wii_is_web(fileplaying);
 
 	if(paused_ms < WII_RESUME_RECONNECT_MS || controlledbygui == 2)
 		return;
-	if(!is_ftp && !is_http)
+	if(!is_http)
 		return;
 
 	start = GetTimerMS();
@@ -5717,9 +5712,6 @@ static void wii_resume_network(unsigned int paused_ms)
 		ShowStatusPopup("Reconnecting to server...", NULL);
 		DrawMPlayer();
 	}
-	if(is_ftp)
-		ftpReconnectPath(fileplaying);
-	else
 	{
 		// the server has usually closed the connection during the pause: the
 		// cache took that for the end of the file and the next episode started.
@@ -6325,10 +6317,7 @@ void wiiGetCacheDebug(char * buf, int len)
 
 void wiiGetNetDebug(char * buf, int len)
 {
-	if(!playing_file || controlledbygui == 2)
-		return;
-	if(strncmp(fileplaying, "ftp", 3) == 0)
-		ftpGetStats(buf, len);
+	// WitFLIX: as contagens eram do FTP, que saiu
 }
 
 void wiiGetFPS(char * buf)

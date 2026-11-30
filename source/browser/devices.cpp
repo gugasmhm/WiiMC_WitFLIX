@@ -833,6 +833,9 @@ void FindAppPath()
 
 
 extern "C" {
+// WitFLIX: sem DVD; o libdvdcss do MPlayer ainda procura esta funcao
+bool StartDVDMotor() { return false; }
+
 bool WakeupUSB()
 {
 	if(USBStorage_IsDVD())
