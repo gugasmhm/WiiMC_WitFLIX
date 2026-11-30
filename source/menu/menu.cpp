@@ -117,7 +117,6 @@ static GuiTrigger *trigPlus = NULL;
 static GuiImage *videoImg = NULL;
 static GuiButton *videosBtn = NULL;
 static GuiButton *musicBtn = NULL;
-GuiButton *dvdBtn = NULL;
 // shared with the other menu files: who moves or hides them is listed in
 // menu_internal.h
 GuiButton *onlineBtn = NULL;
@@ -127,8 +126,6 @@ static GuiImage *videosBtnImg = NULL;
 static GuiImage *videosBtnOnImg = NULL;
 static GuiImage *musicBtnImg = NULL;
 static GuiImage *musicBtnOnImg = NULL;
-static GuiImage *dvdBtnImg = NULL;
-static GuiImage *dvdBtnOnImg = NULL;
 static GuiImage *onlineBtnImg = NULL;
 static GuiImage *onlineBtnOnImg = NULL;
 static GuiImage *settingsBtnImg = NULL;
@@ -218,9 +215,6 @@ static GuiImage *videosBtnHighlightImg = NULL;
 static GuiTooltip *musicBtnTip = NULL;
 static GuiImage *musicBtnOverImg = NULL;
 static GuiImage *musicBtnHighlightImg = NULL;
-static GuiTooltip *dvdBtnTip = NULL;
-static GuiImage *dvdBtnOverImg = NULL;
-static GuiImage *dvdBtnHighlightImg = NULL;
 static GuiTooltip *onlineBtnTip = NULL;
 static GuiImage *onlineBtnOverImg = NULL;
 static GuiImage *onlineBtnHighlightImg = NULL;
@@ -229,8 +223,8 @@ static GuiImage *settingsBtnOverImg = NULL;
 static GuiImage *settingsBtnHighlightImg = NULL;
 
 int menuCurrent = -1;
-int menuPrevious = MENU_BROWSE_VIDEOS;
-static int menuUndo = MENU_BROWSE_VIDEOS;
+int menuPrevious = MENU_BROWSE_ONLINEMEDIA;
+static int menuUndo = MENU_BROWSE_ONLINEMEDIA;
 
 // threads
 static lwp_t guithread = LWP_THREAD_NULL;
@@ -313,8 +307,6 @@ static void UpdateMenuImages(int oldBtn, int newBtn)
 			videosBtn->SetImage(videosBtnImg); break;
 		case MENU_BROWSE_MUSIC:
 			musicBtn->SetImage(musicBtnImg); break;
-		case MENU_DVD:
-			dvdBtn->SetImage(dvdBtnImg); break;
 		case MENU_BROWSE_ONLINEMEDIA:
 			onlineBtn->SetImage(onlineBtnImg); break;
 		case MENU_SETTINGS:
@@ -327,8 +319,6 @@ static void UpdateMenuImages(int oldBtn, int newBtn)
 			videosBtn->SetImage(videosBtnOnImg); break;
 		case MENU_BROWSE_MUSIC:
 			musicBtn->SetImage(musicBtnOnImg); break;
-		case MENU_DVD:
-			dvdBtn->SetImage(dvdBtnOnImg); break;
 		case MENU_BROWSE_ONLINEMEDIA:
 			onlineBtn->SetImage(onlineBtnOnImg); break;
 		case MENU_SETTINGS:
@@ -397,7 +387,6 @@ static void ChangeMenu(void *ptr, int menu)
 
 static void ChangeMenuVideos(void *ptr) { ChangeMenu(ptr, MENU_BROWSE_VIDEOS); }
 static void ChangeMenuMusic(void *ptr) { ChangeMenu(ptr, MENU_BROWSE_MUSIC); }
-static void ChangeMenuDVD(void *ptr) { ChangeMenu(ptr, MENU_DVD); }
 static void ChangeMenuOnline(void *ptr) { ChangeMenu(ptr, MENU_BROWSE_ONLINEMEDIA); }
 static void ChangeMenuSettings(void *ptr) { ChangeMenu(ptr, MENU_SETTINGS); }
 
@@ -631,8 +620,7 @@ static void AreaKeys()
 	if(dir == 0)
 		return;
 
-	static const int areas[] = { MENU_BROWSE_VIDEOS, MENU_BROWSE_MUSIC, MENU_DVD,
-		MENU_BROWSE_ONLINEMEDIA, MENU_SETTINGS };
+	static const int areas[] = { MENU_BROWSE_ONLINEMEDIA, MENU_SETTINGS };
 	const int count = sizeof(areas) / sizeof(areas[0]);
 
 	int here = menuCurrent >= MENU_SETTINGS ? MENU_SETTINGS : menuCurrent;
@@ -644,9 +632,7 @@ static void AreaKeys()
 		return;
 
 	int next = cur;
-	do
-		next = (next + dir + count) % count;
-	while(areas[next] == MENU_DVD && WiiSettings.dvdDisabled);
+	next = (next + dir + count) % count;
 
 	// GC controller can crash if screensaver is active.
 	if(screensaverThreadHalt != 0)
@@ -1638,7 +1624,7 @@ static GuiImage *navSeparator = NULL;
 
 void PlaceTopIcons()
 {
-	int x = WiiSettings.dvdDisabled ? 155 : 210; // videos 45, music 100, DVD 155
+	int x = 45; // Online Media primeiro: as areas de arquivos sairam
 	onlineBtn->SetPosition(x, 30);
 	navSeparator->SetPosition(x + 54, 34);
 	settingsBtn->SetAlignment(ALIGN_LEFT, ALIGN_TOP);
@@ -1703,25 +1689,6 @@ static void SetupTopLine()
 	musicBtn->SetEffectGrow();
 	musicBtn->SetUpdateCallback(ChangeMenuMusic);
 
-	dvdBtnTip = new GuiTooltip ("DVD");
-	dvdBtnImg = new GuiImage(dvd);
-	dvdBtnOnImg = new GuiImage(dvdOn);
-	dvdBtnOverImg = new GuiImage (dvdOver);
-	dvdBtnHighlightImg = new GuiImage (navHighlight);
-	dvdBtnHighlightImg->SetPosition(-20, 30);
-	dvdBtnHighlightImg->SetAlpha(128);
-	dvdBtn = new GuiButton(dvdBtnImg->GetWidth(), dvdBtnImg->GetHeight());
-	dvdBtn->SetAlignment(ALIGN_LEFT, ALIGN_TOP);
-	dvdBtn->SetPosition(155, 30);
-	dvdBtn->SetTooltip(dvdBtnTip);
-	dvdBtn->SetImage(dvdBtnImg);
-	dvdBtn->SetImageOver(dvdBtnOverImg);
-	dvdBtn->SetIconOver(dvdBtnHighlightImg);
-	dvdBtn->SetTrigger(trigA);
-	dvdBtn->SetSelectable(false);
-	dvdBtn->SetEffectGrow();
-	dvdBtn->SetUpdateCallback(ChangeMenuDVD);
-
 	onlineBtnTip = new GuiTooltip ("Online Media");
 	onlineBtnImg = new GuiImage(online);
 	onlineBtnOnImg = new GuiImage(onlineOn);
@@ -1763,9 +1730,6 @@ static void SetupTopLine()
 	settingsBtn->SetEffectGrow();
 	settingsBtn->SetUpdateCallback(ChangeMenuSettings);
 
-	menuWindow->Append(videosBtn);
-	menuWindow->Append(musicBtn);
-	menuWindow->Append(dvdBtn);
 	menuWindow->Append(onlineBtn);
 	// a faint line between the areas and the settings icon (user's choices:
 	// fix203 dark, almost invisible on the CRT; fix204 light and see-through;
@@ -2018,12 +1982,6 @@ void WiiMenu()
 	
 	UpdateMenuImages(-1, menuCurrent);
 
-	if(WiiSettings.dvdDisabled)
-	{
-		dvdBtn->SetVisible(false);
-		dvdBtn->SetState(STATE_DISABLED);
-	}
-	PlaceTopIcons();
 
 	// Init MPlayer path and vars (only happens once)
 	if(!InitMPlayer())
@@ -2082,9 +2040,6 @@ void WiiMenu()
 			case MENU_BROWSE_ONLINEMEDIA:				
 				MenuBrowse(menuCurrent);
 				break;
-			case MENU_DVD:
-				MenuDVD();
-				break;
 			case MENU_SETTINGS:
 				MenuSettings();
 				break;
@@ -2095,23 +2050,13 @@ void WiiMenu()
 			case MENU_SETTINGS_SUBTITLES:
 			case MENU_SETTINGS_ARTWORK:
 			case MENU_SETTINGS_ONLINEMEDIA:
-			case MENU_SETTINGS_DVD:
 				MenuSettingsSection(menuCurrent); // menu_settings.cpp (fix200)
-				break;
-			case MENU_SETTINGS_NETWORK:
-				MenuSettingsNetwork();
-				break;
-			case MENU_SETTINGS_NETWORK_SMB:
-				MenuSettingsNetworkSMB();
-				break;
-			case MENU_SETTINGS_NETWORK_FTP:
-				MenuSettingsNetworkFTP();
 				break;
 			case MENU_PLAYER:
 				MenuPlayer(); // menu_player.cpp
 				break;
 			default: // unrecognized menu
-				MenuBrowse(MENU_BROWSE_VIDEOS);
+				ChangeMenuNoHistory(MENU_BROWSE_ONLINEMEDIA);
 				break;
 		}
 
@@ -2211,13 +2156,6 @@ void MPlayerMenu()
 		CheckSleepTimer();
 		usleep(500000);
 
-		if(isInserted[DEVICE_DVD] && dvdLastUsed && Player_IsPaused() && 
-			diff_sec(dvdLastUsed, gettime()) > 60)
-		{
-			DI_StopMotor();
-			dvdLastUsed = 0;
-			ISO9660_Unmount("dvd:");
-		}
 	}
 
 	DisableRumble();

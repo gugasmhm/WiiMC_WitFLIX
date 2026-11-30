@@ -25,16 +25,11 @@
 #endif
 
 #include <fat.h>
-#include <di/di.h>
 #include <iso9660.h>
 #include <sdcard/wiisd_io.h>
 #include <ogc/usbstorage.h>
 #include <ogc/machine/processor.h> // bswap32
 #include <ogc/lwp_watchdog.h>      // gettime, diff_sec
-
-extern "C" {
-#include "mplayer/libdvdcss/libdvdcss.h"
-}
 
 #include "wiimc.h"
 #include "fileop.h"
@@ -43,25 +38,19 @@ extern "C" {
 #include "filebrowser.h"
 #include "settings.h"
 #include "player.h"
-#include "devices/dlna.h"
 
 #define THREAD_SLEEP 100 // us; the same value as in fileop.cpp
 #define DEVICESTACK (32*1024)
 
 static u8 devicestack[DEVICESTACK] ATTRIBUTE_ALIGN (32);
 
-extern "C" u32 __di_check_ahbprot(void);
-
-bool isInserted[3] = { false, false, false };
+bool isInserted[3] = { false, false, false }; // SD, USB (a terceira: DVD, removido)
 bool devicesChanged = false;
-u64 dvdLastUsed = 0;
-dvdcss_t dvdcss = NULL;
 
 static char prefix[2][4] = { "sd", "usb" };
 
 static DISC_INTERFACE* sd = &__io_wiisd;
 static DISC_INTERFACE* usb = &__io_usbstorage;
-static DISC_INTERFACE* dvd = &__io_wiidvd;
 
 // device thread
 static lwp_t devicethread = LWP_THREAD_NULL;
@@ -122,14 +111,11 @@ static void * devicecallback (void *arg)
 				UnmountPartitions(DEVICE_USB);
 				usb->shutdown(usb);
 
-				if(strlen(loadedFile) > 3 && (strncmp(loadedFile, "usb", 3) == 0 ||
-				    (strncmp(loadedFile, "dvd", 3) == 0 && strcmp(loadedDevice, "/dev/usb") == 0)))
+				if(strlen(loadedFile) > 3 && strncmp(loadedFile, "usb", 3) == 0)
 				{
 					loadedFile[0] = 0;
 					Player_Stop();
 					DisableVideoImg();
-					if(menuCurrent == MENU_DVD)
-						UndoChangeMenu();
 				}
 				isInserted[DEVICE_USB] = false;
 				devicesChanged = true;
@@ -139,40 +125,6 @@ static void * devicecallback (void *arg)
 		{
 			MountPartitions(DEVICE_USB, SILENT);
 			isInserted[DEVICE_USB] = true;
-			devicesChanged = true;
-		}
-
-		if(isInserted[DEVICE_DVD])
-		{
-			if(!dvd->isInserted(dvd))
-			{
-				dvdLastUsed = 0;
-				isInserted[DEVICE_DVD] = false;
-				ISO9660_Unmount("dvd:");
-
-				if(strlen(loadedFile) > 3 && strncmp(loadedFile, "dvd", 3) == 0 && strcmp(loadedDevice,"/dev/di") == 0)
-				{
-					loadedFile[0] = 0;
-					Player_Stop();
-					DisableVideoImg();
-					if(menuCurrent == MENU_DVD)
-						UndoChangeMenu();
-				}
-				devicesChanged = true;
-			}
-			else if(dvdLastUsed)
-			{
-				if(diff_sec(dvdLastUsed, gettime()) > 60)
-				{
-					DI_StopMotor();
-					dvdLastUsed = 0;
-					ISO9660_Unmount("dvd:");
-				}
-			}
-		}
-		else if(!WiiSettings.dvdDisabled && dvd->isInserted(dvd))
-		{
-			isInserted[DEVICE_DVD] = true;
 			devicesChanged = true;
 		}
 
@@ -420,23 +372,6 @@ static void AddPartition(sec_t sector, int device, int type, int *devnum)
 				part[device][*devnum].name[0] = 0;
 			break;
 #endif
-		case T_ISO9660:
-		    if (device == DEVICE_USB)
-		    {
-		        char device[] = "/dev/usb";
-		        dvdcss = dvdcss_open(device);
-		    }
-
-			if (!ISO9660_Mount(mount, disc))
-				return;
-
-			name = (char *)ISO9660_GetVolumeLabel(mount);
-
-			if(name && name[0])
-				strcpy(part[device][*devnum].name, name);
-			else
-				strcpy(part[device][*devnum].name, "DVD");
-			break;
 	}
 
 	int c=strlen(part[device][*devnum].name)-1;
@@ -740,11 +675,6 @@ static void UnmountPartitions(int device)
 				part[device][i].type = 0;
 				snprintf(mount, sizeof(mount), "%s:", part[device][i].mount);
 				ISO9660_Unmount(mount);
-				if (dvdcss)
-				{
-				    dvdcss_close(dvdcss);
-				    dvdcss = NULL;
-				}
 				break;
 		}
 		part[device][i].name[0] = 0;
@@ -896,192 +826,13 @@ static void FindAppPathOnly()
 	}
 }
 
-/****************************************************************************
- * First start of WiiMC+ (fix274)
- *
- * WiiMC+ lives in apps/wiimcplus (before: apps/wiimc, as WiiMC). The first
- * time, the list of Online Media and the playlists of "My Lists" are copied
- * from apps/wiimc on the same device, if they are there: nobody has to
- * rebuild them. Nothing is copied when WiiMC+ already has its own, and the
- * settings start from the defaults (those of WiiMC may not fit).
- ***************************************************************************/
-static bool CopyOneFile(const char *from, const char *to)
-{
-	FILE *in = fopen(from, "rb");
-	if(!in)
-		return false;
-	FILE *out = fopen(to, "wb");
-	if(!out)
-	{
-		fclose(in);
-		return false;
-	}
-	char buf[4096];
-	size_t n;
-	bool ok = true;
-	while((n = fread(buf, 1, sizeof(buf), in)) > 0)
-	{
-		if(fwrite(buf, 1, n, out) != n)
-		{
-			ok = false;
-			break;
-		}
-	}
-	fclose(in);
-	fclose(out);
-	if(!ok)
-		remove(to);
-	return ok;
-}
-
-static bool PathExists(const char *path)
-{
-	struct stat st;
-	return stat(path, &st) == 0;
-}
-
-static void TakeFromOldFolder()
-{
-	if(appPath[0] == 0)
-		return;
-
-	// the old folder: the same path with "wiimc" as the last part
-	char oldPath[MAXPATHLEN];
-	snprintf(oldPath, sizeof(oldPath), "%s", appPath);
-	char *last = strrchr(oldPath, '/');
-	if(!last || strcmp(APPFOLDER, "wiimc") == 0) // still the old folder: nothing to take
-		return;
-	strcpy(last + 1, "wiimc");
-	if(!PathExists(oldPath))
-		return;
-
-	char from[MAXPATHLEN], to[MAXPATHLEN];
-
-	snprintf(to, sizeof(to), "%s/onlinemedia.xml", appPath);
-	snprintf(from, sizeof(from), "%s/onlinemedia.xml", oldPath);
-	if(!PathExists(to) && PathExists(from) && CopyOneFile(from, to))
-		printf("first start: %s copied from %s\n", "onlinemedia.xml", oldPath);
-
-	snprintf(to, sizeof(to), "%s/lists", appPath);
-	snprintf(from, sizeof(from), "%s/lists", oldPath);
-	if(PathExists(to) || !PathExists(from))
-		return;
-	DIR *dir = opendir(from);
-	if(!dir)
-		return;
-	mkdir(to, 0777);
-	int copied = 0;
-	struct dirent *e;
-	while((e = readdir(dir)) != NULL)
-	{
-		if(e->d_name[0] == '.')
-			continue;
-		char f[MAXPATHLEN], t[MAXPATHLEN];
-		snprintf(f, sizeof(f), "%s/%s", from, e->d_name);
-		snprintf(t, sizeof(t), "%s/%s", to, e->d_name);
-		struct stat st;
-		if(stat(f, &st) == 0 && S_ISREG(st.st_mode) && CopyOneFile(f, t))
-			copied++;
-	}
-	closedir(dir);
-	printf("first start: %d files of lists copied from %s\n", copied, oldPath);
-}
-
 void FindAppPath()
 {
 	FindAppPathOnly();
-	TakeFromOldFolder();
 }
 
-
-/****************************************************************************
- * MountDVD()
- *
- * Tests if a ISO9660 DVD is inserted and available, and mounts it
- ***************************************************************************/
-static bool MountDVD(bool silent)
-{
-	bool mounted = false;
-	int retry = 1;
-
-	if(dvdLastUsed > 0)
-		return true;
-
-	if(__di_check_ahbprot() != 1)
-	{
-		if(!silent)
-			ErrorPrompt("WiiMC does not have DVD access.");
-		return false;
-	}
-	
-	if(!DI_CheckDVDSupport())
-	{
-		if(!silent)
-			ErrorPrompt("DVD playback is not supported on this Wii.");
-		return false;
-	}
-
-	SuspendDeviceThread();
-
-	while(retry)
-	{
-		if(!silent)
-			ShowAction("Loading DVD...");
-
-		if(!dvd->isInserted(dvd))
-		{
-			if(silent)
-				break;
-
-			retry = ErrorPromptRetry("No disc inserted!");
-		}
-		else if(!ISO9660_Mount("dvd", dvd))
-		{
-			if(silent)
-				break;
-			
-			retry = ErrorPromptRetry("Unsupported DVD.");
-		}
-		else
-		{
-			mounted = true;
-			dvdLastUsed = gettime();
-			break;
-		}
-	}
-
-	if(!silent)
-		CancelAction();
-
-	ResumeDeviceThread();
-	return mounted;
-}
 
 extern "C" {
-void SetLastDVDMotorTime()
-{
-	if(dvdLastUsed)
-		dvdLastUsed = gettime();
-}
-
-bool StartDVDMotor()
-{
-	if(!dvd->isInserted(dvd))
-		return false;
-
-	if(dvdLastUsed)
-		return true;
-	
-	ISO9660_Unmount("dvd:");
-
-	if(ISO9660_Mount("dvd", dvd))
-	{
-		dvdLastUsed = gettime();
-		return true;
-	}
-	return false;
-}
-
 bool WakeupUSB()
 {
 	if(USBStorage_IsDVD())
@@ -1377,20 +1128,8 @@ bool ChangeInterface(int device, int devnum, bool silent)
 		case DEVICE_USB:
 			mounted = CheckMount(device, devnum);
 			break;
-		case DEVICE_DVD:
-			mounted = MountDVD(silent);
-			break;
-		case DEVICE_SMB:
-			mounted = ConnectShare(devnum, silent);
-			break;
-		case DEVICE_FTP:
-			mounted = ConnectFTP(devnum, silent);
-			break;
 		case DEVICE_INTERNET:
 			mounted = InitializeNetwork(silent);
-			break;
-		case DEVICE_DLNA:
-			mounted = InitializeNetwork(silent) && DLNAMount();
 			break;
 	}
 

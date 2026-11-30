@@ -1,36 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  WiiMC+ - Online Media list
+  WitFLIX - lista de midia
 
-  This is the list shown in the "Online Media" area. Edit it with any text
-  editor (keep it saved as UTF-8).
+  O WitFLIX copia este arquivo para onlinemedia.xml na primeira vez, se nao
+  houver uma lista fixa dentro do programa.
 
-  WiiMC+ copies this file to onlinemedia.xml the first time it starts, if
-  onlinemedia.xml doesn't exist yet. Edit onlinemedia.xml: it is never
-  overwritten when you update WiiMC+. Delete it to get this list back.
+  <folder name="...">   uma pasta (pastas podem conter pastas)
+  <link name="..." addr="..." />   um video, uma radio ou uma lista
+      type   opcional: "playlist" para listas, "search" para busca
+      image  opcional: endereco de uma imagem para o item
 
-  <folder name="...">   a folder; folders can contain other folders
-  <link name="..." addr="..." />   a stream, a file or a playlist
-      name   text shown in the menu
-      addr   address: http://..., ftp://..., or a file such as smb1:/Music/list.m3u
-      type   optional: "playlist" for playlists (.m3u .pls .asx are detected
-             by their extension), "search" for a search link
-      image  optional: address of a picture shown for the link
-
-  Use plain http:// where possible: many https:// addresses don't work on
-  the Wii. Write & as &amp; inside addresses.
+  Escreva & como &amp; dentro dos enderecos.
 -->
 <file app="WiiMC" version="3.1.0">
 
 	<folder name="Radio">
 		<link name="SomaFM - Groove Salad" addr="http://ice1.somafm.com/groovesalad-128-mp3" />
-		<link name="SomaFM - Secret Agent" addr="http://ice1.somafm.com/secretagent-128-mp3" />
-		<link name="SomaFM - Drone Zone" addr="http://ice1.somafm.com/dronezone-128-mp3" />
 	</folder>
-
-	<!-- your own links: remove the comment marks around a line and change the address
-	<link name="Video on my PC" addr="http://192.168.1.10:8000/video.mp4" />
-	<link name="My playlist" addr="http://192.168.1.10:8000/list.m3u" type="playlist" />
-	-->
 
 </file>

@@ -26,7 +26,6 @@
 #include "utils/natsort.h"
 #include "utils/gettext.h"
 #include "player.h"
-#include "devices/dlna.h" // DLNAGetTrack
 #include "songtitles.h"     // SongTagsLookup, SongTagsNeeded
 
 #define PARSESTACK (32*1024)
@@ -480,12 +479,6 @@ static bool ParseDirEntries()
 			f_entry->length = entry->d_stat.st_size;
 			f_entry->mtime = entry->d_stat.st_mtime;
 #endif
-			if(!S_ISDIR(filestat.st_mode) && strncmp(browser.dir, "dlna:", 5) == 0)
-			{
-				char trackpath[MAXPATHLEN];
-				GetFullPath(f_entry, trackpath);
-				f_entry->track = DLNAGetTrack(trackpath); // the folder is known: no request
-			}
 			// Music with "Song Names: Song Title" or sorted by track: tags
 			// read before are used at once, also for the sorting of this
 			// batch (the title thread reads the others)
@@ -658,8 +651,6 @@ ParseDirectory(bool waitParse)
 
 				if(device == DEVICE_SD || device == DEVICE_USB)
 					Remount(device, NOTSILENT);
-				else if(device == DEVICE_SMB)
-					ReconnectShare(devnum, NOTSILENT);
 			}
 		}
 	}

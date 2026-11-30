@@ -31,11 +31,6 @@ void UpdateCheck();
 bool DownloadUpdate();
 void StartNetworkThread();
 bool InitializeNetwork(bool silent);
-bool ConnectShare (int num, bool silent);
-void CloseShare(int num);
-void ReconnectShare(int num, bool silent);
-bool ConnectFTP(int num, bool silent);
-void CloseFTP(int num);
 void CloseNetworkForExit();
 
 extern bool updateFound;

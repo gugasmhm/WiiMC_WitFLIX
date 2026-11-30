@@ -531,7 +531,7 @@ void DefaultSettings ()
 	memset(&WiiSettings, 0, sizeof(SWiiSettings));
 
 	// Global
-	WiiSettings.language = LANG_ENGLISH; // English unless the user picks another one
+	WiiSettings.language = LANG_BRAZILIAN_PORTUGUESE;
 	WiiSettings.volume = 50;
 	WiiSettings.hideExtensions = 1;
 	WiiSettings.exitAction = EXIT_AUTO;
@@ -676,10 +676,9 @@ static void FixInvalidSettings()
 		WiiSettings.inactivityShutdown = 2;
 	if(WiiSettings.lockFolders != 1 && WiiSettings.lockFolders != 0)
 		WiiSettings.lockFolders = 0;
-	if(WiiSettings.startArea < MENU_BROWSE_VIDEOS || WiiSettings.startArea > MENU_BROWSE_ONLINEMEDIA)
-		WiiSettings.startArea = MENU_BROWSE_VIDEOS;
-	if(WiiSettings.dvdDisabled && WiiSettings.startArea == MENU_DVD)
-		WiiSettings.startArea = MENU_BROWSE_VIDEOS;
+	// WitFLIX: so Online Media
+	WiiSettings.startArea = MENU_BROWSE_ONLINEMEDIA;
+	WiiSettings.dvdDisabled = 1;
 	if(WiiSettings.theme < THEME_DEFAULT || WiiSettings.theme > THEME_RANDOM)
 		WiiSettings.theme = THEME_DEFAULT;
 	if(WiiSettings.artwork < 0 || WiiSettings.artwork > 1)
@@ -1239,7 +1238,9 @@ bool LoadSettings()
 	tls_set_ca_file(filepath);
 
 	snprintf(filepath, sizeof(filepath), "%s/onlinemedia.xml", appPath);
-	CopyDefaultFile(filepath, "onlinemedia.default.xml");
+	// WitFLIX: the fixed list first; a onlinemedia.xml of the user adds to it
+	if(!LoadEmbeddedOnlineMedia())
+		CopyDefaultFile(filepath, "onlinemedia.default.xml");
 	LoadOnlineMediaFile(filepath);
 
 	settingsLoaded = true; // attempted to load settings

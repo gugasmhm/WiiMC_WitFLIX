@@ -28,7 +28,6 @@ using namespace std;
 #include "settings.h"
 #include "utils/mem2_manager.h"
 #include "utils/gettext.h"
-#include "devices/dlna.h"
 #include "mylists.h"
 
 BROWSER browser;
@@ -602,20 +601,7 @@ int BrowserChangeFolder(bool updateDir, bool waitParse)
 
 	if(browser.dir[0] != 0)
 	{
-		bool dlnaRoot = (strcmp(browser.dir, "dlna:/") == 0);
-
-		if(dlnaRoot)
-			ShowAction("Searching for media servers...");
 		ParseDirectory(waitParse);
-		if(dlnaRoot)
-		{
-			CancelAction();
-			if(DLNAServerCount() == 0)
-			{
-				SaveDebugLog("No DLNA server found", browser.dir);
-				InfoPrompt("DLNA / UPnP", gettext("No DLNA media server found on the network. Check that the server is turned on (for example the DLNA service of the router) and that it shares a folder."));
-			}
-		}
 	}
 
 	if(browser.numEntries > 0)
@@ -680,75 +666,6 @@ int BrowserChangeFolder(bool updateDir, bool waitParse)
 				entry->type = TYPE_FOLDER; // flag this as a dir
 				entry->icon = ICON_USB;
 			}
-		}
-	}
-
-	if(!WiiSettings.dvdDisabled && isInserted[DEVICE_DVD])
-	{		
-		BROWSERENTRY *entry;
-		entry=AddEntryFiles();
-		
-		entry->file = mem2_strdup("dvd:", MEM2_BROWSER);
-		entry->display = mem2_strdup("Data DVD", MEM2_BROWSER);
-		entry->length = 0;
-		entry->type = TYPE_FOLDER;
-		entry->icon = ICON_DVD;
-	}
-
-	for(i=0; i < MAX_SHARES; i++)
-	{
-		if(WiiSettings.smbConf[i].share[0] != 0)
-		{
-			BROWSERENTRY *entry;
-			entry=AddEntryFiles();
-
-			snprintf(tmp, sizeof(tmp), "smb%d:", i+1);
-			entry->file = mem2_strdup(tmp, MEM2_BROWSER);
-			
-			if(WiiSettings.smbConf[i].displayname[0] != 0)
-				snprintf(tmp, sizeof(tmp), "%s", WiiSettings.smbConf[i].displayname);
-			else
-				snprintf(tmp, sizeof(tmp), "%s", WiiSettings.smbConf[i].share);
-			
-			entry->display = mem2_strdup(tmp, MEM2_BROWSER);
-			entry->length = 0;
-			entry->type = TYPE_FOLDER; // flag this as a dir
-			entry->icon = ICON_SMB;
-		}
-	}
-
-	for(i=0; i < MAX_SHARES; i++)
-	{
-		if(WiiSettings.ftpConf[i].ip[0] != 0)
-		{
-			BROWSERENTRY *entry;
-			entry=AddEntryFiles();
-
-			snprintf(tmp, sizeof(tmp), "ftp%d:", i+1);
-			entry->file = mem2_strdup(tmp, MEM2_BROWSER);
-			
-			if(WiiSettings.ftpConf[i].displayname[0] != 0)
-				snprintf(tmp, sizeof(tmp), "%s", WiiSettings.ftpConf[i].displayname);
-			else
-				snprintf(tmp, sizeof(tmp), "%s@%s/%s", WiiSettings.ftpConf[i].user, WiiSettings.ftpConf[i].ip, WiiSettings.ftpConf[i].folder);
-			
-			entry->display = mem2_strdup(tmp, MEM2_BROWSER);
-			entry->length = 0;
-			entry->type = TYPE_FOLDER; // flag this as a dir
-			entry->icon = ICON_FTP;
-		}
-	}
-	// media servers on the network (found when the folder is opened)
-	{
-		BROWSERENTRY *entry;
-		entry=AddEntryFiles();
-		if(entry)
-		{
-			entry->file = mem2_strdup("dlna:", MEM2_BROWSER);
-			entry->display = mem2_strdup("DLNA / UPnP", MEM2_BROWSER);
-			entry->length = 0;
-			entry->type = TYPE_FOLDER;
-			entry->icon = ICON_SMB;
 		}
 	}
 

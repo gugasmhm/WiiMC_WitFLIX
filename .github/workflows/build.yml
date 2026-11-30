@@ -38,6 +38,28 @@ jobs:
         path: |
           dist/WiiMC/
 
+  screen:
+    name: Tela inicial no emulador
+    needs: [build]
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/download-artifact@v4
+      with:
+        name: WiiMC
+        path: dist
+    - run: |
+        sudo apt-get update -qq && sudo apt-get install -y -qq dolphin-emu xvfb imagemagick > /dev/null
+        APP="$PWD/dist/apps/witflix"
+        python3 tools/embed_conf.py "$APP/boot.dol" tools/emu/test-list.xml "$APP/boot.dol"
+        bash tools/emu/screenshot.sh "$APP"
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: telas
+        path: shots/
+
   release:
     name: Release
     runs-on: ubuntu-latest

@@ -2,22 +2,14 @@
 <app version="1">
   <name>WitFLIX</name>
   <coder>Tantric, rodries, Diego A., Passha64; mod WitFLIX</coder>
-  <version>1.0.0-wf1</version>
+  <version>2.0.0</version>
   <release_date>20261129</release_date>
-  <short_description>Cinema no Wii (baseado no WiiMC+)</short_description>
-  <long_description>WitFLIX is a modified version of WiiMC+ (name, folder and pictures changed on 2026-11-29). Modified source: github.com/gugasmhm/WiiMC_WitFLIX, branch witflix-plus.
+  <short_description>Streaming, radio e IPTV no Wii</short_description>
+  <long_description>WitFLIX: videos por streaming, YouTube, radio online e IPTV.
 
-WiiMC+ is a media player for the Wii, based on WiiMC 3.1.0 by Tantric and rodries and on WiiMC-SS by Diego A. Made by Passha64 with the help of artificial intelligence, and tested on a real Wii.
+Software livre sob a GNU GPL v3 (veja LICENSE.txt), modificado em 2026-11-29 a partir do WiiMC+ de Passha64, baseado no WiiMC 3.1.0 de Tantric e rodries e no WiiMC-SS de Diego A. Foram removidos DVD, DLNA, SMB e FTP.
 
-- New music player with album covers, music strip while browsing
-- Internet radio and TV channels: song titles, station logos, your own .m3u lists, a list of anime and video game radios
-- Japanese, Chinese, Korean and Cyrillic titles
-- Strip to resume a paused video
-- Files from SD, USB, SMB (also SMB2/3), FTP, DLNA/UPnP and https
-- Optional channel for the Wii Menu
-- English, Italian and Spanish user guides in this folder
-
-Free software under the GNU GPL v3 (see LICENSE.txt); SMB2/3 support uses libsmb2 (LGPL 2.1). Source code: github.com/Passha64/WiiMCPlus</long_description>
+Codigo-fonte: github.com/gugasmhm/WiiMC_WitFLIX, ramo witflix-plus.</long_description>
   <no_ios_reload/>
   <ahb_access/>
 </app>

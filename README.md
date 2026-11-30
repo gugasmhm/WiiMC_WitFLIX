@@ -1,7 +1,9 @@
 # WitFLIX
 
 Modified version of [WiiMC+](https://github.com/Passha64/WiiMCPlus) by Passha64
-(name, folder and pictures changed on 2026-11-29). GPL v3, like the original,
+(changed on 2026-11-29: WitFLIX name and look; only Online Media and Settings on
+the top bar; DVD tab, DLNA, SMB and FTP removed; a media list can be written into
+boot.dol with tools/embed_conf.py). GPL v3, like the original,
 whose README follows. The source published here is the one of WiiMC+ at commit
 717a11f; the installation steps below refer to the original releases.
 

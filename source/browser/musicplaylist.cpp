@@ -18,7 +18,6 @@
 #include "fileop.h"
 #include "utils/mem2_manager.h"
 #include "utils/gettext.h"
-#include "devices/dlna.h" // DLNAGetTrack
 #include "songtitles.h"     // SongTagsLookup
 
 extern "C" {
@@ -396,7 +395,7 @@ static int EnqueueFile(char * path)
 		if(WiiSettings.hideExtensions)
 			StripExt(m_entry->display);
 
-		m_entry->track = DLNAGetTrack(path); // songs of a DLNA folder keep the album order
+		m_entry->track = 0;
 
 		// tags read before (Song Names: Song Title); the title thread reads the others.
 		// The track number keeps a folder added with "+" held in album order

@@ -30,7 +30,6 @@
 #include "player_internal.h"
 #include "video.h"         // VIDEO_SetBlack
 #include "settings.h"
-#include "devices/dlna.h"
 #include "input.h"
 #include "mplayer/input/input.h"
 #include "mplayer/osdep/gx_supp.h"
@@ -326,14 +325,7 @@ void LoadMPlayerFile()
 		usleep(100);
 	
 	// set new file to load
-	{
-		// a file of a DLNA server: MPlayer streams its http address
-		char dlnaurl[1024];
-		if(DLNAGetUrl(loadedFile, dlnaurl, sizeof(dlnaurl)))
-			wiiLoadFile(dlnaurl, NULL);
-		else
-			wiiLoadFile(loadedFile, partitionlabel);
-	}
+	wiiLoadFile(loadedFile, partitionlabel);
 
 	while(controlledbygui != CONTROL_PLAYER)
 		usleep(100);
@@ -642,14 +634,7 @@ extern "C" bool FindNextFile(bool load)
 			usleep(100);
 		
 	    char *partitionlabel = GetPartitionLabel(loadedFile);
-		char dlnaurl[1024];
-
-		// a file of a DLNA server (next/previous/auto-play): MPlayer streams
-		// its http address, like the first one (LoadMPlayerFile)
-		if(DLNAGetUrl(loadedFile, dlnaurl, sizeof(dlnaurl)))
-			wiiLoadFile(dlnaurl, NULL);
-		else
-			wiiLoadFile(loadedFile, partitionlabel);
+		wiiLoadFile(loadedFile, partitionlabel);
 	}
 
 	if(controlledbygui == CONTROL_GUI)

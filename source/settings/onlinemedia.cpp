@@ -24,6 +24,7 @@
 #include "filebrowser.h"
 #include "fileop.h"
 #include "utils/mem2_manager.h"
+#include "witflix_conf.h"
 
 static void RecurseOnlineMedia(mxml_node_t * top, char * path)
 {
@@ -116,6 +117,32 @@ static void RecurseOnlineMedia(mxml_node_t * top, char * path)
 	}
 }
 
+static void ParseOnlineMediaText(const char *text)
+{
+	mxml_node_t * xml = mxmlLoadString(NULL, text, MXML_TEXT_CALLBACK);
+
+	if(!xml)
+		return;
+	mxml_node_t * data = mxmlFindElement(xml, xml, "file", NULL, NULL, MXML_DESCEND);
+	if(data) RecurseOnlineMedia(data, (char *)"");
+	mxmlDelete(xml);
+}
+
+// the list fixed inside the program, if this build has one
+bool LoadEmbeddedOnlineMedia()
+{
+	char * text = (char *)mem2_malloc(WITFLIX_CONF_SIZE + 1, MEM2_OTHER);
+
+	if(!text)
+		return false;
+
+	bool found = witflix_conf_get(text, WITFLIX_CONF_SIZE + 1) > 0;
+	if(found)
+		ParseOnlineMediaText(text);
+	mem2_free(text, MEM2_OTHER);
+	return found;
+}
+
 /****************************************************************************
  * Load online media entries from specified file
  ***************************************************************************/
@@ -123,8 +150,6 @@ void LoadOnlineMediaFile(char * filepath)
 {
 	int offset = 0;
 	char * savebuffer = NULL;
-	mxml_node_t * xml = NULL;
-	mxml_node_t * data = NULL;
 
 	savebuffer = (char *)mem2_malloc(SAVEBUFFERSIZE, MEM2_OTHER);
 
@@ -135,15 +160,6 @@ void LoadOnlineMediaFile(char * filepath)
 	offset = LoadFile(savebuffer, SAVEBUFFERSIZE-1, filepath, SILENT); // keep the final 0 for the xml parser
 
 	if (offset > 0)
-	{
-		xml = mxmlLoadString(NULL, savebuffer, MXML_TEXT_CALLBACK);
-
-		if(xml)
-		{
-			data = mxmlFindElement(xml, xml, "file", NULL, NULL, MXML_DESCEND);
-			if(data) RecurseOnlineMedia(data, (char *)"");
-			mxmlDelete(xml);
-		}
-	}
+		ParseOnlineMediaText(savebuffer);
 	mem2_free(savebuffer, MEM2_OTHER);
 }

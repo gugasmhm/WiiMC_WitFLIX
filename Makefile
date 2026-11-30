@@ -60,7 +60,7 @@ LDFLAGS		+=	-Wl,--wrap,c_default_exceptionhandler
 #---------------------------------------------------------------------------------
 LIBS    := -lmplayerwii -lavformat -lavcodec -lswscale -lavutil \
                         -ljpeg -ldi -liso9660 -liconv -lpng -lz -lmxml $(FREETYPE_LIBS) \
-                        -lsmb2 -lmbedtls_wii -lfat -lwiiuse -lbte -logc -ltinysmb
+                        -lmbedtls_wii -lfat -lwiiuse -lbte -logc
 
 ifeq ($(ENABLE_NTFS), 1)
 CFLAGS += -DWANT_NTFS
@@ -123,7 +123,6 @@ export HFILES := $(addsuffix .h,$(subst .,_,$(BINFILES)))
 export INCLUDE	:=	$(foreach dir,$(INCLUDES), -iquote $(CURDIR)/$(dir)) \
 					$(foreach dir,$(LIBDIRS),-I$(dir)/include) \
 					-I$(CURDIR)/$(BUILD) \
-					-I$(CURDIR)/source/libsmb2/include \
 					-I$(CURDIR)/source/mbedtls/include -I$(CURDIR)/source/mbedtls/wii \
 					-I$(LIBOGC_INC)
 
@@ -131,12 +130,7 @@ export INCLUDE	:=	$(foreach dir,$(INCLUDES), -iquote $(CURDIR)/$(dir)) \
 # build a list of library paths
 #---------------------------------------------------------------------------------
  
-# libsmb2: libogc2's libsmb2.a (6.3.2 in the image of 8 November 2026) is
-# found first and linked, not source/libsmb2 (only its headers are used).
-# That is the one every build was tested with; linking ours instead (fix139)
-# froze the Wii on SMB (fix140 went back). See LIBRARIES.md.
 export LIBPATHS	:= -L$(LIBOGC_LIB) $(foreach dir,$(LIBDIRS),-L$(dir)/lib) \
-				-L$(CURDIR)/source/libsmb2/build/lib \
 				-L$(CURDIR)/source/mbedtls/build \
 				-L$(MPLAYER)/ \
 				-L$(MPLAYER)/ffmpeg/libavcodec \
@@ -152,11 +146,6 @@ $(BUILD):
 	@[ -d $(TARGETDIR) ] || mkdir -p $(TARGETDIR)
 	@# && (not ;): a failed MPlayer build must stop here, not link the old library
 	cd source/mplayer && $(MAKE) -f Makefile
-	@[ -f source/libsmb2/build/lib/libsmb2.a ] || ( cd source/libsmb2 && \
-		cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=$(DEVKITPRO)/cmake/Wii.cmake \
-		-DBUILD_SHARED_LIBS=OFF -DCMAKE_BUILD_TYPE=Release -DENABLE_LIBDCERPC=OFF \
-		-DENABLE_UTILS=OFF -DENABLE_EXAMPLES=OFF > /dev/null )
-	cmake --build source/libsmb2/build
 	@# Mbed TLS for https (fix224), rebuilt only when its files change
 	$(MAKE) -C source/mbedtls -f Makefile.wii
 	@[ -d $@ ] || mkdir -p $@
@@ -173,7 +162,6 @@ clean:
 	$(BUILD)/*.o $(BUILD)/*.s
 	@rm -fr $(OUTPUT).elf $(OUTPUT).dol
 	cd source/mplayer; $(MAKE) -f Makefile clean
-	rm -rf source/libsmb2/build
 	rm -rf source/mbedtls/build
 
 #---------------------------------------------------------------------------------

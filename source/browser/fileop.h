@@ -50,7 +50,6 @@ bool Remount(int device, int silent); // mount a device again, after a removal
 extern DEVICE_STRUCT part[2][MAX_DEVICES];
 extern bool devicesChanged;
 extern bool isInserted[];
-extern u64 dvdLastUsed;
 
 // filetypes.cpp: file extensions
 void StripExt(char* string);

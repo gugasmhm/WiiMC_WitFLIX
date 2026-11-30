@@ -43,7 +43,7 @@ static void CreditsWindow()
 	alignWindow.SetAlignment(ALIGN_CENTRE, ALIGN_TOP);
 	creditsWindow.Append(&alignWindow);
 
-	const int numEntries = 19; // was 15 for 18 texts: wrote past the array
+	const int numEntries = 17; // must match the texts below (all are appended)
 	GuiText *txt[numEntries];
 
 	char creditLine[200];
@@ -110,14 +110,7 @@ static void CreditsWindow()
 	txt[i]->SetAlignment(ALIGN_LEFT, ALIGN_TOP);
 	txt[i]->SetPosition(15,y); i++; y+=26;
 
-	txt[i] = new GuiText("SMB2/3", 20, (GXColor){160, 160, 160, 255});
-	txt[i]->SetAlignment(ALIGN_RIGHT, ALIGN_TOP);
-	txt[i]->SetPosition(-15,y); i++;
-	txt[i] = new GuiText("libsmb2 (Ronnie Sahlberg)", 20, (GXColor){255, 255, 255, 255});
-	txt[i]->SetAlignment(ALIGN_LEFT, ALIGN_TOP);
-	txt[i]->SetPosition(15,y); i++; y+=44;
-
-	txt[i] = new GuiText("Based on WiiMC 3.1.0", 14, (GXColor){160, 160, 160, 255});
+	txt[i] = new GuiText("WitFLIX - based on WiiMC+ (Passha64) and WiiMC 3.1.0", 14, (GXColor){160, 160, 160, 255});
 	txt[i]->SetAlignment(ALIGN_CENTRE, ALIGN_TOP);
 	txt[i]->SetPosition(0,y); i++; y+=22;
 
@@ -126,7 +119,7 @@ static void CreditsWindow()
 	txt[i]->SetPosition(0,y);
 	txt[i]->SetWrap(true, 500); i++; y+=22;
 
-	txt[i] = new GuiText("Free software under the GNU GPL v3 (libsmb2: LGPL 2.1).", 14, (GXColor){160, 160, 160, 255});
+	txt[i] = new GuiText("Free software under the GNU GPL v3.", 14, (GXColor){160, 160, 160, 255});
 	txt[i]->SetAlignment(ALIGN_CENTRE, ALIGN_TOP);
 	txt[i]->SetPosition(0,y);
 	txt[i]->SetWrap(true, 500);

@@ -1,1 +1,0 @@
-libsmb2 from https://github.com/sahlberg/libsmb2 commit 4d9ce67863332462236d86bf76c85617a0b2897d (LGPL-2.1)

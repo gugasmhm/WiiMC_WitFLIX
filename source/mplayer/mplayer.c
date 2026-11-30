@@ -181,14 +181,11 @@ static void wii_anim_stop(void);
 static volatile int wii_last_was_video;
 static int wii_loading_shown;
 bool ftpReconnectPath(const char* path);
-void ftpCloseConnections(const char* path);
 void ftpGetStats(char *buf, int len);
 void ftpResetStats(void);
 void PauseAndGotoGUI();
 bool FindNextFile(bool load);
 void SetMPlayerSettings();
-bool StartDVDMotor();
-void SetLastDVDMotorTime();
 bool WakeupUSB();
 void ResumeCacheThread();
 bool CacheThreadSuspended();
@@ -3000,7 +2997,6 @@ static double update_video(int *blit_frame)
 static void pause_loop(void)
 {
 #ifdef GEKKO
-  SetLastDVDMotorTime();
   mp_cmd_t* cmd=NULL;
   unsigned int pause_start = GetTimerMS();
 
@@ -3052,9 +3048,7 @@ static void pause_loop(void)
 
   if(controlledbygui != 2 && cmd && cmd->id != MP_CMD_QUIT)
   {
-	  if((strncmp(filename, "dvd:", 4) == 0 || strncmp(filename, "dvdnav:", 7) == 0) && !dvd_device)
-	    StartDVDMotor();
-	  else if(strncmp(filename, "usb", 3) == 0 || (dvd_device && strncmp(dvd_device, "usb", 3) == 0))
+	  if(strncmp(filename, "usb", 3) == 0 || (dvd_device && strncmp(dvd_device, "usb", 3) == 0))
 		WakeupUSB();
   }
 
@@ -5524,7 +5518,6 @@ static float timing_sleep(float time_frame)
 void PauseAndGotoGUI()
 {
 	unsigned int pause_start = GetTimerMS();
-	SetLastDVDMotorTime();
 
 	//Set FPS back if altered
 	if(!halve_fps) {
@@ -5583,12 +5576,6 @@ void PauseAndGotoGUI()
 		}
 	}
 
-	// the paused video's FTP connections sit idle while the menu is shown and
-	// the server drops them after a few minutes; close them cleanly now so the
-	// menu never touches a dead socket ("Resume" logs in again on its own)
-	if(strncmp(fileplaying, "ftp", 3) == 0)
-		ftpCloseConnections(fileplaying);
-
 	printf("sent control to gui\n");
 	if (controlledbygui == 0)
 		controlledbygui = 1; // send control to gui
@@ -5617,9 +5604,7 @@ void PauseAndGotoGUI()
 
 	mpctx->osd_function = OSD_PLAY;
 
-	if ((strncmp(filename, "dvd:", 4) == 0 || strncmp(filename, "dvdnav:", 7) == 0)/* && !dvd_device*/)
-		StartDVDMotor();
-	else if(strncmp(filename, "usb", 3) == 0 || (dvd_device && strncmp(dvd_device, "usb", 3) == 0))
+	if(strncmp(filename, "usb", 3) == 0 || (dvd_device && strncmp(dvd_device, "usb", 3) == 0))
 		WakeupUSB();
 
 	//HTTP hack restore
@@ -6004,9 +5989,7 @@ static void low_cache_loop(void)
 	PlayerNetState(PLAYER_NET_OK, 0);
 	mpctx->osd_function=OSD_PLAY;
 	SetBufferingStatus(0);
-	if((strncmp(filename, "dvd:", 4) == 0 || strncmp(filename, "dvdnav:", 7) == 0) && !dvd_device)
-		StartDVDMotor();
-	else if(strncmp(filename, "usb", 3) == 0 || (dvd_device && strncmp(dvd_device, "usb", 3) == 0))
+	if(strncmp(filename, "usb", 3) == 0 || (dvd_device && strncmp(dvd_device, "usb", 3) == 0))
 		WakeupUSB();
 
 	if (cmd && cmd->id == MP_CMD_PAUSE)

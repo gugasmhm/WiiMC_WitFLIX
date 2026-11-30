@@ -179,11 +179,10 @@ extern u16 cnt_tes;               // banner counter
 // mainWindow->SetState() enables it again (see above)
 extern GuiButton *logoBtn;
 // area buttons on the top line, made by SetupGui(). LINKS: WiiMenu() and
-// DvdLeave() (menu_settings_items.cpp, leaving the DVD settings) hide dvdBtn
+// (WitFLIX: a area de DVD foi removida)
 // when WiiSettings.dvdDisabled and show it again otherwise; then
 // PlaceTopIcons() puts onlineBtn, the separator and settingsBtn after the
 // areas shown (fix203: settings on the left for good; nobody else moves it)
-extern GuiButton *dvdBtn;
 extern GuiButton *onlineBtn;
 extern GuiButton *settingsBtn;
 void PlaceTopIcons();
@@ -217,12 +216,8 @@ u8 *RadioCoverTakeFor(const char *file, int *len);           // MEM2_OTHER bytes
 
 // menu_browse.cpp
 void MenuBrowse(int menu);     // the file browser: videos, music, online media
-void MenuDVD();                // the DVD screen
 
 // menu_settings_network.cpp
-void MenuSettingsNetwork();    // list of the SMB shares and FTP sites
-void MenuSettingsNetworkSMB(); // editor of one SMB share
-void MenuSettingsNetworkFTP(); // editor of one FTP site
 
 // the other settings screens: menu_settings.h (fix200)
 

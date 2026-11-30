@@ -90,26 +90,6 @@ static void LanguageValue(char *out, int len)
 	}
 }
 
-static void StartAreaChange()
-{
-	WiiSettings.startArea++;
-	if(WiiSettings.startArea > MENU_BROWSE_ONLINEMEDIA)
-		WiiSettings.startArea = MENU_BROWSE_VIDEOS;
-	if(WiiSettings.startArea == MENU_DVD && WiiSettings.dvdDisabled)
-		WiiSettings.startArea++;
-}
-static void StartAreaValue(char *out, int len)
-{
-	switch(WiiSettings.startArea)
-	{
-		case MENU_BROWSE_VIDEOS:      V("Videos"); break;
-		case MENU_BROWSE_MUSIC:       V("Music"); break;
-		case MENU_DVD:                V("DVD"); break;
-		case MENU_BROWSE_ONLINEMEDIA: V("Online Media"); break;
-		default:                      out[0] = 0; break;
-	}
-}
-
 // fix245: Default, Blue, Green, Red, Orange, Grey, Random (menu_themes.cpp)
 static void ThemeChange() { WiiSettings.theme = (WiiSettings.theme + 1) % (THEME_RANDOM + 1); }
 static void ThemeValue(char *out, int len) { V("%s", ThemeName(WiiSettings.theme)); }
@@ -205,7 +185,6 @@ static void BrowserFoldersValue(char *out, int len) { V("%s", WiiSettings.lockFo
 static const SettingItem generalItems[] = {
 	{ "Language",            false, NULL, LanguageChange,       LanguageValue },
 	{ "Theme",               false, NULL, ThemeChange,          ThemeValue },
-	{ "Starting Area",       false, NULL, StartAreaChange,      StartAreaValue },
 	{ "Wii Remote Rumble",   false, NULL, RumbleChange,         RumbleValue },
 	{ "Remote Power Button", false, NULL, RemotePowerChange,    RemotePowerValue },
 	{ "Sleep Timer",         false, NULL, SleepTimerChange,     SleepTimerValue },
@@ -845,32 +824,6 @@ static void DvdMenuValue(char *out, int len)
 	}
 }
 
-static void DvdSupportChange() { WiiSettings.dvdDisabled ^= 1; }
-static void DvdSupportValue(char *out, int len) { V("%s", WiiSettings.dvdDisabled ? "Disabled" : "Enabled"); }
-
-// leaving DVD: the DVD area button follows "DVD Support" (see menu_internal.h)
-static void DvdLeave()
-{
-	SuspendGui();
-	if(WiiSettings.dvdDisabled)
-	{
-		dvdBtn->SetVisible(false);
-		dvdBtn->SetState(STATE_DISABLED);
-	}
-	else
-	{
-		dvdBtn->SetVisible(true);
-		dvdBtn->SetState(STATE_DEFAULT);
-	}
-	PlaceTopIcons(); // online and settings move left or right with it
-	ResumeGui();
-}
-
-static const SettingItem dvdItems[] = {
-	{ "DVD Menu",    false, NULL, DvdMenuChange,    DvdMenuValue },
-	{ "DVD Support", false, NULL, DvdSupportChange, DvdSupportValue },
-};
-
 // ---------------------------------------------------------------------------
 // The sections, in the order of the first settings screen
 // ---------------------------------------------------------------------------
@@ -885,8 +838,6 @@ const SettingSection settingSections[] = {
 	{ MENU_SETTINGS_SUBTITLES,   "Subtitles",                false, ITEMS(subtitleItems), NULL },
 	{ MENU_SETTINGS_ARTWORK,     "Artwork and Screensaver",  false, ITEMS(artworkItems),  NULL },
 	{ MENU_SETTINGS_ONLINEMEDIA, "Online Media and Radio",   false, ITEMS(onlineItems),   NULL },
-	{ MENU_SETTINGS_NETWORK,     "Network",                  false, NULL, 0,              NULL }, // a screen of its own
-	{ MENU_SETTINGS_DVD,         "DVD",                      true,  ITEMS(dvdItems),      DvdLeave },
 };
 const int settingSectionCount = (int)(sizeof(settingSections)/sizeof(settingSections[0]));
 
