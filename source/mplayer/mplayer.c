@@ -3808,6 +3808,10 @@ audio_delay=0;
     initialized_flags |= INITIALIZED_STREAM;
 
 #ifdef GEKKO
+    if(controlledbygui == 2) // B na janela de espera, ou outro arquivo pedido
+        goto goto_next_file;
+#endif
+#ifdef GEKKO
   strcpy(fileplaying, filename);
   strncpy(partitionlabelplaying, partitionlabel, sizeof(partitionlabelplaying)); 
   partitionlabel[sizeof(partitionlabelplaying)-1] = '\0';
@@ -3929,6 +3933,10 @@ stream_cache_min_percent=0.2;
     }
 #endif
 
+#ifdef GEKKO
+    if(controlledbygui == 2) // cancelado: sai antes de abrir o video
+        goto goto_next_file;
+#endif
 //============ Open DEMUXERS --- DETECT file type =======================
     current_module = "demux_open";
 
@@ -3998,6 +4006,11 @@ stream_cache_min_percent=0.2;
     }
 
     initialized_flags |= INITIALIZED_DEMUXER;
+
+#ifdef GEKKO
+    if(controlledbygui == 2) // cancelado: sai antes de abrir o video
+        goto goto_next_file;
+#endif
 
 #ifdef CONFIG_ASS
     if (ass_enabled && ass_library) {
@@ -4204,6 +4217,10 @@ stream_cache_min_percent=0.2;
  */
 #endif
 
+#ifdef GEKKO
+    if(controlledbygui == 2) // cancelado: sai antes de abrir o video
+        goto goto_next_file;
+#endif
     if (mpctx->sh_video)
         reinit_video_chain();
 

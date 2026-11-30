@@ -24,6 +24,7 @@
 
 #include "menu.h"
 #include "http.h"
+#include "loadstatus.h"
 #include "wiimc.h"
 
 //#define http_malloc malloc
@@ -132,6 +133,7 @@ static s32 tcp_connect(char *host, const u16 port)
 	s32 s, res;
 	u64 t1;
 
+	loading_connecting(host);
 	s = tcp_socket();
 	if (s < 0)
 		return s;
@@ -158,7 +160,7 @@ static s32 tcp_connect(char *host, const u16 port)
 	do 
 	{
 		res = net_connect(s,(struct sockaddr*) &sa, sizeof (sa));
-		if(ticks_to_secs(gettime())-t1 > TCP_CONNECT_TIMEOUT) break; 
+		if(ticks_to_secs(gettime())-t1 > TCP_CONNECT_TIMEOUT || http_cancel) break; 
 		usleep(500);
 	} while(res != -EISCONN);
 
@@ -167,6 +169,7 @@ static s32 tcp_connect(char *host, const u16 port)
 		tls_close(s), net_close(s);
 		return -1;
 	}
+	loading_connected();
 
 	return s;
 }
@@ -180,7 +183,7 @@ static int tcp_readln(const s32 s, char *buf, const u16 max_length)
 
 	while (c < max_length)
 	{
-		if (ticks_to_millisecs(diff_ticks(start_time, gettime())) > HTTP_TIMEOUT)
+		if (ticks_to_millisecs(diff_ticks(start_time, gettime())) > HTTP_TIMEOUT || http_cancel)
 			break;
 
 		ret = tls_recv(s, &buf[c], 1);
@@ -222,7 +225,7 @@ static u32 tcp_read(const s32 s, u8 *buffer, const u32 length)
 	while (left)
 	{
 		if (ticks_to_millisecs(diff_ticks(t, gettime()))
-				> TCP_BLOCK_RECV_TIMEOUT)
+				> TCP_BLOCK_RECV_TIMEOUT || http_cancel)
 		{
 			break;
 		}
@@ -242,6 +245,7 @@ static u32 tcp_read(const s32 s, u8 *buffer, const u32 length)
 		if(res<=0) break; 
 
 		received += res;
+		loading_bytes(res);
 		left -= res;
 		p += res;
 		usleep(1000);
@@ -534,6 +538,9 @@ static u32 http_request(char *url, FILE *hfile, char *buffer, u32 maxsize, bool 
 	}
 
 	tls_close(s), net_close(s);
+
+	if (http_cancel) // lista pela metade nao serve
+		return 0;
 
 	if (content_length < maxsize && sizeread != content_length)
 	{

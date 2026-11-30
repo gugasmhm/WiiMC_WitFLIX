@@ -669,3 +669,18 @@ msgstr "Desligar por inatividade"
 
 msgid "Invalid subtitle delay."
 msgstr "Atraso de legenda inválido"
+
+msgid "Connecting to %s"
+msgstr "Conectando a %s"
+
+msgid "Waiting for the server"
+msgstr "Esperando o servidor"
+
+msgid "Received %u KB"
+msgstr "Recebidos %u KB"
+
+msgid "Cancelling..."
+msgstr "Cancelando..."
+
+msgid "Press B to cancel"
+msgstr "Aperte B para cancelar"

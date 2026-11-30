@@ -32,6 +32,10 @@
 #include <sys/types.h>
 
 #include "config.h"
+#ifdef GEKKO
+#include "../../utils/loadstatus.h"
+extern int controlledbygui;
+#endif
 
 #include "mp_msg.h"
 #include "help_mp.h"
@@ -116,6 +120,7 @@ connect2Server_with_af(char *host, int port, int af,int verb) {
 
 	socket_server_fd = socket(af, SOCK_STREAM, 0);
 #ifdef GEKKO
+	loading_connecting(host);
 	tls_close(socket_server_fd); // descarta estado de um fd reutilizado
 #endif
 
@@ -217,6 +222,7 @@ connect2Server_with_af(char *host, int port, int af,int verb) {
 		ret = net_connect(socket_server_fd,(struct sockaddr*)&server_address,server_address_size);
 		t2=ticks_to_millisecs(gettime());
 		if(t2-t1 > 8000) break; // 8 secs to try to connect
+		if(controlledbygui == 2 || http_cancel) break; // B na janela de espera
 		usleep(500);
 	}while(ret != -EISCONN);
 	if(ret != -EISCONN)
@@ -224,6 +230,7 @@ connect2Server_with_af(char *host, int port, int af,int verb) {
 		closesocket(socket_server_fd);
 		return TCP_ERROR_PORT;
 	}
+	loading_connected();
 	net_fcntl(socket_server_fd, F_SETFL, net_fcntl(socket_server_fd, F_GETFL, 0) & ~IOS_O_NONBLOCK);		
 #elif !HAVE_WINSOCK2_H
 	fcntl( socket_server_fd, F_SETFL, fcntl(socket_server_fd, F_GETFL) | O_NONBLOCK );

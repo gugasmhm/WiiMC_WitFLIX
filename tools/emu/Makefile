@@ -10,6 +10,6 @@ cache.elf: cache.c $(M)/stream/cache2.c
 	  -DCACHE_STALL_MS=5000 -DCACHE_STOP_MS=4000 \
 	  -Wno-incompatible-pointer-types -Wno-implicit-function-declaration -Wno-int-conversion \
 	  -I$(M) -I$(M)/ffmpeg -I$(LIBOGC_INC) -I../../source/utils \
-	  $< $(M)/stream/cache2.c ../../source/utils/mem2_manager.c $(MACHDEP) -L$(LIBOGC_LIB) -logc -lm -o $@
+	  $< $(M)/stream/cache2.c ../../source/utils/mem2_manager.c ../../source/utils/loadstatus.c $(MACHDEP) -L$(LIBOGC_LIB) -logc -lm -o $@
 cache.dol: cache.elf
 	elf2dol $< $@

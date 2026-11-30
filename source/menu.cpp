@@ -36,6 +36,7 @@ extern "C" int wiiIsHlsUrl(const char *url);
 #include "filebrowser.h"
 #include "utils/gettext.h"
 #include "utils/http.h"
+#include "utils/loadstatus.h"
 #include "utils/playlog.h"
 #include "filelist.h"
 
@@ -1776,6 +1777,75 @@ int WindowPrompt(const char *title, const char *msg, const char *btn1Label, cons
 static int progsleep = 0;
 static UpdateCallback progressCancelCallback = NULL;
 
+/****************************************************************************
+ * Janela de espera: o que esta acontecendo e "B para cancelar"
+ * (ideia do WiiMC+, de Passha64)
+ ***************************************************************************/
+#define CANCEL_WEB 1    // downloads dos menus (listas)
+#define CANCEL_PLAYER 2 // o player abrindo um video
+static volatile int loadingCancelPhase = 0;
+static volatile bool loadingCancelled = false;
+static GuiText *loadingStatusTxt = NULL;
+static GuiText *loadingHintTxt = NULL;
+static bool loadingBWasDown = true;
+static u64 loadingDrawn = 0;
+
+static void SetLoadingCancel(int phase)
+{
+	if(phase)
+		loadingCancelled = false;
+	loadingCancelPhase = phase;
+	if(!phase)
+		http_cancel = 0;
+}
+
+static void LoadingCancelNow()
+{
+	if(loadingCancelled)
+		return;
+	if(loadingCancelPhase == CANCEL_WEB)
+	{
+		http_cancel = 1;
+		loadingCancelled = true;
+	}
+	else if(loadingCancelPhase == CANCEL_PLAYER)
+	{
+		u32 level = IRQ_Disable();
+		if(controlledbygui == 0) // o player ainda nao devolveu o controle
+		{
+			controlledbygui = 2;
+			loadingCancelled = true;
+		}
+		IRQ_Restore(level);
+	}
+}
+
+// chamada pela thread da interface a cada quadro: pode trocar os textos
+static void LoadingStatusUpdate(void *ptr)
+{
+	bool bDown = false;
+	for(int i=0; i < 4; i++)
+		if((userInput[i].wpad->btns_h & (WPAD_BUTTON_B | WPAD_CLASSIC_BUTTON_B)) ||
+			(userInput[i].pad.btns_h & PAD_BUTTON_B))
+			bDown = true;
+	if(bDown && !loadingBWasDown)
+		LoadingCancelNow();
+	loadingBWasDown = bDown;
+
+	u64 now = ticks_to_millisecs(gettime());
+	if(!loadingStatusTxt || now - loadingDrawn < 200)
+		return;
+	loadingDrawn = now;
+
+	load_words words = { gettext("Connecting to %s"), gettext("Waiting for the server"),
+		gettext("Received %u KB"), gettext("Cancelling..."), gettext("Press B to cancel") };
+	char status[200], hint[100];
+	loading_texts(now, loadingCancelPhase != 0, loadingCancelled, &words,
+		status, sizeof(status), hint, sizeof(hint));
+	loadingStatusTxt->SetText(status);
+	loadingHintTxt->SetText(hint);
+}
+
 static void
 ProgressWindow(char *title, char *msg)
 {
@@ -1826,6 +1896,16 @@ ProgressWindow(char *title, char *msg)
 	msgTxt.SetAlignment(ALIGN_CENTRE, ALIGN_TOP);
 	msgTxt.SetPosition(0, 80);
 
+	// o que esta acontecendo, abaixo do giro ou da barra
+	GuiText statusTxt((const char *)NULL, 18, (GXColor){210, 210, 210, 255});
+	statusTxt.SetAlignment(ALIGN_CENTRE, ALIGN_TOP);
+	statusTxt.SetPosition(0, showProgress == 2 ? 164 : 188);
+	statusTxt.SetMaxWidth(500);
+	GuiText hintTxt((const char *)NULL, 18, (GXColor){255, 255, 255, 255});
+	hintTxt.SetAlignment(ALIGN_CENTRE, ALIGN_TOP);
+	hintTxt.SetPosition(0, showProgress == 2 ? 196 : 214);
+	bool showStatus = !progressCancelCallback;
+
 	GuiText cancelBtnTxt("Cancel", 20, (GXColor){255, 255, 255, 255});
 	GuiImage cancelBtnImg(&btnOutline);
 	GuiImage cancelBtnImgOver(&btnOutlineOver);
@@ -1863,6 +1943,24 @@ ProgressWindow(char *title, char *msg)
 	else
 	{
 		promptWindow.Append(&throbberImg);
+	}
+
+	if(showStatus)
+	{
+		dialogBoxImg.SetAlpha(245);
+		if(showProgress == 2)
+		{
+			msgTxt.SetPosition(0, 64);
+			throbberImg.SetAlignment(ALIGN_CENTRE, ALIGN_TOP);
+			throbberImg.SetPosition(0, 104);
+		}
+		promptWindow.Append(&statusTxt);
+		promptWindow.Append(&hintTxt);
+		loadingStatusTxt = &statusTxt;
+		loadingHintTxt = &hintTxt;
+		loadingBWasDown = true; // B precisa ser solto antes de valer
+		loadingDrawn = 0;
+		promptWindow.SetUpdateCallback(LoadingStatusUpdate);
 	}
 	
 	// wait to see if progress flag changes soon
@@ -1946,6 +2044,8 @@ ProgressWindow(char *title, char *msg)
 	}
 
 	SuspendGui();
+	loadingStatusTxt = NULL;
+	loadingHintTxt = NULL;
 	mainWindow->Remove(&promptWindow);
 	if(!isDisabled)
 		mainWindow->Remove(disabled);
@@ -2049,6 +2149,7 @@ ShowAction (const char *msg, UpdateCallback cancelCallback)
 	
 	snprintf(progressMsg, 200, "%s", gettext(msg));
 	sprintf(progressTitle, "Please Wait");
+	loading_reset(ticks_to_millisecs(gettime())); // espera nova: conta do zero
 	progressThreadHalt = 0;
 	showProgress = 2;
 	progressDone = 0;
@@ -3316,8 +3417,23 @@ static int LoadNewFile()
 	} */
 
 	// wait until MPlayer is ready to take control (or return control)
+	SetLoadingCancel(CANCEL_PLAYER);
 	while(!guiShutdown && controlledbygui != 1)
 		usleep(THREAD_SLEEP);
+	bool cancelled = loadingCancelled && !guiShutdown;
+	SetLoadingCancel(0);
+
+	if(cancelled)
+	{
+		while(controlledbygui != 1) // o player termina de desistir
+			usleep(THREAD_SLEEP);
+		ResumeDeviceThread();
+		// sem isto o proximo clique tentaria "retomar" o que nao abriu
+		loadedFile[0] = 0;
+		loadedFileDisplay[0] = 0;
+		isLoadingFile = false;
+		return 0;
+	}
 
 	if(guiShutdown)
 	{
@@ -3846,9 +3962,18 @@ static void MenuBrowse(int menu)
 					mainWindow->Append(disabled);
 					mainWindow->SetState(STATE_DISABLED);
 					ShowAction("Loading...");
+					SetLoadingCancel(CANCEL_WEB);
 					isHls = wiiIsHlsUrl(clicked->file);
+					bool stopped = loadingCancelled;
+					SetLoadingCancel(0);
 					CancelAction();
 					browser.selIndex = clicked;
+					if(stopped)
+					{
+						mainWindow->Remove(disabled);
+						mainWindow->SetState(STATE_DEFAULT);
+						continue;
+					}
 					if(!isHls) // lista de canais: segue o caminho normal
 					{
 						mainWindow->Remove(disabled);
@@ -3871,7 +3996,20 @@ static void MenuBrowse(int menu)
 					}
 
 					fileBrowser->SetState(STATE_DISABLED);
+					if(is_http_url(browser.selIndex->file))
+						SetLoadingCancel(CANCEL_WEB);
 					numItems = BrowserChangeFolder();
+					bool stopped = loadingCancelPhase && loadingCancelled;
+					SetLoadingCancel(0);
+
+					if(stopped) // a lista anterior continua na tela
+					{
+						CancelAction();
+						mainWindow->Remove(disabled);
+						mainWindow->SetState(STATE_DEFAULT);
+						fileBrowser->ResetState();
+						continue;
+					}
 
 					if(numItems > 1)
 					{

@@ -133,6 +133,7 @@ static void cache_flush(cache_vars_t *s)
 
 extern int getMESS;
 extern int controlledbygui;
+#include "../../utils/loadstatus.h"
 // tempo maximo sem receber nenhum dado antes de abandonar a leitura
 #ifndef CACHE_STALL_MS
 #define CACHE_STALL_MS 45000
@@ -317,6 +318,7 @@ static int cache_fill(cache_vars_t *s)
     } else
   len = stream_read_internal(s->stream, &s->buffer[pos], space);
 #ifdef GEKKO
+  if(len > 0) loading_bytes(len); // "Recebidos N KB" na janela de espera
   if(len==0) 
   {
   	if(s->stream->error>0)
@@ -663,6 +665,12 @@ int stream_enable_cache(stream_t *stream,int size,int min,int seek_limit){
 		ShowProgress("Buffering...", (int)(100.0*(float)(s->max_filepos)/(float)(min)), 100);
 #endif
 	if(s->eof) break; // file is smaller than prefill size
+#ifdef GEKKO
+	if(controlledbygui == 2) { // B na janela de espera
+	  res = 0;
+	  goto err_out;
+	}
+#endif
 	if(stream_check_interrupt(PREFILL_SLEEP_TIME)) {
 	  res = 0;
 	  goto err_out;

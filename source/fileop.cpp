@@ -47,6 +47,7 @@ extern "C" {
 #include "musicplaylist.h"
 #include "libwiigui/gui.h"
 #include "utils/http.h"
+#include "utils/loadstatus.h"
 #include "utils/gettext.h"
 
 #define PARSESTACK (96*1024) // handshake TLS
@@ -2308,6 +2309,9 @@ int ParsePlaylistFile()
 	if(ext[0] == 0 || strcmp(ext, "plx") == 0)
 	{
 		res = ParsePLXPlaylist();
+
+		if(http_cancel) // B na janela de espera: sem aviso de erro
+			return 0;
 
 		switch(res)
 		{

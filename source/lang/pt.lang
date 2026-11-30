@@ -672,3 +672,18 @@ msgstr "Holandês"
 
 msgid "Korean"
 msgstr "Coreano"
+
+msgid "Connecting to %s"
+msgstr "A ligar a %s"
+
+msgid "Waiting for the server"
+msgstr "À espera do servidor"
+
+msgid "Received %u KB"
+msgstr "Recebidos %u KB"
+
+msgid "Cancelling..."
+msgstr "A cancelar..."
+
+msgid "Press B to cancel"
+msgstr "Prima B para cancelar"

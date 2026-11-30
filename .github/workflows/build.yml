@@ -20,6 +20,8 @@ jobs:
       run: |
         cc -O1 -Wall -D_GNU_SOURCE -o t_hls tools/tests/test_hls.c source/mplayer/stream/hls_core.c
         ./t_hls
+        cc -O1 -Wall -o t_ls tools/tests/test_loadstatus.c source/utils/loadstatus.c
+        ./t_ls
 
     - name: Build accelerated objects
       run: |
