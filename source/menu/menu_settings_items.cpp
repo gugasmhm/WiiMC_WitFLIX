@@ -377,8 +377,7 @@ static const SettingItem generalItems[] = {
 
 // Look (user 27/11: the theme and how the lists look, in a page of their own)
 static const SettingItem lookItems[] = {
-	SECTION("Theme"),
-	{ "Theme",               false, NULL, ThemeChange,          ThemeValue, "Colours and pictures." },
+	SECTION("Screen"),
 	{ "Zoom of the Interface", false, NULL, ScreenAreaZoomChange, ScreenAreaZoomValue, "Texts and buttons bigger or smaller." },
 	SECTION("Lists"),
 	{ "Rows",                false, NULL, RowHeightChange,      RowHeightValue, "Compact: more files and more of each name, as in WiiMC (lists of files)." },

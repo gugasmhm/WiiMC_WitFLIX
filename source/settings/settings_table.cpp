@@ -258,6 +258,9 @@ static void SettingsSpecialCheck()
 	// WitFLIX: only Online Media; no DVD
 	WiiSettings.startArea = MENU_BROWSE_ONLINEMEDIA;
 	WiiSettings.dvdDisabled = 1;
+	// WitFLIX: one look only, no theme choice
+	WiiSettings.theme = THEME_BLACK_GOLD;
+	WiiSettings.themeSd[0] = 0;
 
 	if(WiiSettings.audioLanguage[0] != 0 && !InLanguages(WiiSettings.audioLanguage))
 		WiiSettings.audioLanguage[0] = 0;

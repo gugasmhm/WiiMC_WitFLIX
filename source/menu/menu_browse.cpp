@@ -54,6 +54,37 @@ extern "C" {
 #define THUMB_STACK (64*1024)
 static u8 thumbstack[THUMB_STACK] ATTRIBUTE_ALIGN (32);
 
+// WitFLIX: the poster of Online Media on a card: a soft shadow, a dark mat
+// and a line of the accent colour. Drawn with the picture, so it follows it
+// (fade, screensaver) and is gone when there is no picture
+#define POSTER_PAD 6
+class PosterImage : public GuiImage
+{
+	public:
+		void Draw()
+		{
+			if(IsVisible() && GetImage() && width > 0 && height > 0)
+			{
+				// where the picture is drawn: scaled around its middle
+				f32 sx = GetScaleX(), sy = GetScaleY();
+				f32 w = width * sx, h = height * sy;
+				f32 x = GetLeft() - width * (sx - 1) / 2 - POSTER_PAD;
+				f32 y = GetTop() - height * (sy - 1) / 2 - POSTER_PAD;
+				w += 2 * POSTER_PAD;
+				h += 2 * POSTER_PAD;
+				int a = GetAlpha();
+				GXColor shadow = {0, 0, 0, (u8)(110 * a / 255)};
+				GXColor none = {0, 0, 0, 0};
+				GXColor mat = look.popup, line = look.ring;
+				mat.a = a;
+				line.a = a;
+				LookDrawBox(x + 4, y + 5, w, h, 12, shadow, none, 0);
+				LookDrawBox(x, y, w, h, 12, mat, line, 2);
+			}
+			GuiImage::Draw();
+		}
+};
+
 extern bool isDynamic;
 extern int wii_error; // to display a specific error when loading fails
 
@@ -704,10 +735,11 @@ void MenuBrowse(int menu)
 		//	goto done;
 		}
 
-		thumbImg = new GuiImage;
+		thumbImg = new PosterImage;
 		thumbImg->Watch("panel cover"); // the flashes seen on the Wii (21/11)
 		thumbImg->SetVisible(false);
-		ArtworkPanelPlace(-34, listTop + 1); // under the path line (menu_artwork.cpp)
+		// WitFLIX: a little lower, room for the card around the poster
+		ArtworkPanelPlace(-34, listTop + 1 + POSTER_PAD);
 		mainWindow->Append(thumbImg);
 		
 		// PLX desc/year

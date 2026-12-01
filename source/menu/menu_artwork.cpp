@@ -507,7 +507,9 @@ void *ThumbThread (void *arg)
 						// narrower pictures), the height of the screen less 100
 						bool resized = false;
 						{
-							int boxW = shown->GetWidth() == 256 ? 256 : 188, boxH = screenheight - 100;
+							// WitFLIX: in Online Media never wider than the card, so it
+							// does not cover the names of the list
+							int boxW = shown->GetWidth() == 256 && menuCurrent != MENU_BROWSE_ONLINEMEDIA ? 256 : 188, boxH = screenheight - 100;
 							float k = (shown->GetWidth() / (float)shown->GetHeight() > boxW / (float)boxH) ?
 								boxW / (float)shown->GetWidth() : boxH / (float)shown->GetHeight();
 							int nw = ((int)(shown->GetWidth() * k + 2)) & ~3, nh = ((int)(shown->GetHeight() * k + 2)) & ~3;

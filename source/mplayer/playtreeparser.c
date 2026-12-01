@@ -436,6 +436,25 @@ parse_ref_ini(play_tree_parser_t* p) {
   return entry;
 }
 
+#ifdef GEKKO
+// WitFLIX: the poster written right after the length, without an attribute
+// name: #EXTINF:-1="http://image.tmdb.org/...jpg",Title
+static void m3u_short_logo(const char *line, char *logo, int size) {
+  const char *c = line + 8, *end;
+  int n;
+  while(*c == ' ' || *c == '-' || *c == '.' || (*c >= '0' && *c <= '9')) c++;
+  if(*c++ != '=') return;
+  while(*c == ' ') c++;
+  if(*c++ != '"' || strncasecmp(c, "http", 4)) return;
+  end = strchr(c, '"');
+  if(!end) return;
+  n = end - c;
+  if(n >= size) return; // a cut address would not load
+  memcpy(logo, c, n);
+  logo[n] = 0;
+}
+#endif
+
 static play_tree_t*
 parse_m3u(play_tree_parser_t* p) {
   char* line;
@@ -503,6 +522,8 @@ parse_m3u(play_tree_parser_t* p) {
             logo[n] = 0;
           }
         }
+        if(!logo[0])
+          m3u_short_logo(line, logo, sizeof(logo));
       }
 #endif
       continue;

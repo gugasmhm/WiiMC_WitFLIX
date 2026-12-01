@@ -13,7 +13,7 @@
 #include "player_events.h" // what MPlayer calls in WiiMC
 
 #define APPNAME			"WitFLIX"
-#define APPVERSION		"2.1.0"
+#define APPVERSION		"2.2.0"
 #define APPFOLDER		"witflix"
 
 // HTTP User-Agent ("WiiMC/3.1.0 (IOSxx)"). It is kept as the one of WiiMC 3.1.0

@@ -1768,13 +1768,12 @@ void WiiMenu()
 	if(bootScreen)
 	{
 		BootScreenProgress(0.45f);
-		BootScreenTheme(WiiSettings.themeSd[0] ? WiiSettings.themeSd : gettext(ThemeName(WiiSettings.theme)));
 		// a moment to hold B (user 28/11): a theme that makes the screen
 		// unreadable or a 576p the TV does not accept. The default theme and
 		// the usual picture, saved in the settings
 		if(BootScreenWantsBase())
 		{
-			WiiSettings.theme = THEME_DEFAULT;
+			WiiSettings.theme = THEME_BLACK_GOLD;
 			WiiSettings.themeSd[0] = 0;
 			if(WiiSettings.force576p != 0)
 			{
