@@ -152,6 +152,7 @@ const SettingDef settingTable[] = {
 	INT_R("onlineQuality", O, "TV channel quality (0 lowest, 1 360p, 2 480p, 3 720p, 4 highest)", onlineQuality, ONLINE_QUALITY_360, 0, ONLINE_QUALITY_MODES - 1, ONLINE_QUALITY_360),
 	INT_R("onlineFrameDrop", O, "Online Media frame dropping (0 off, 1 auto, 2 always)", onlineFrameDrop, FRAMEDROPPING_ALWAYS, FRAMEDROPPING_DISABLED, FRAMEDROPPING_ALWAYS, FRAMEDROPPING_ALWAYS),
 	INT_L("onlineSkipLoop", O, "Online Media: skip deblocking filter", onlineSkipLoop, 1, L01, 1),
+	INT_L("bgPicture", O, "Background picture of the menus (fundo.jpg)", bgPicture, 1, L01, 1),
 	INT_L("heavyWarning", O, "Warn about videos too heavy for the Wii", heavyWarning, 1, L01, 1),
 	INT_L("onlineStopSlow", O, "Online Media: stop channels too heavy for the Wii", onlineStopSlow, 1, L01, 1),
 	INT_L("onlineCheckCerts", O, "https: refuse sites with a certificate that is not valid (0/1)", onlineCheckCerts, 0, L01, 0), // the user's choice: open them anyway (fix224)

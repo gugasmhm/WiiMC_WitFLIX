@@ -74,6 +74,7 @@
 	<setting name="onlineQuality" value="1" description="TV channel quality (0 lowest, 1 360p, 2 480p, 3 720p, 4 highest)" />
 	<setting name="onlineFrameDrop" value="2" description="Online Media frame dropping (0 off, 1 auto, 2 always)" />
 	<setting name="onlineSkipLoop" value="1" description="Online Media: skip deblocking filter" />
+	<setting name="bgPicture" value="1" description="Background picture of the menus, fundo.jpg (0/1)" />
 	<setting name="heavyWarning" value="1" description="Warn about videos too heavy for the Wii (0/1)" />
 	<setting name="onlineStopSlow" value="1" description="Online Media: stop channels too heavy for the Wii" />
 	<setting name="onlineCheckCerts" value="0" description="https: refuse sites with a certificate that is not valid (0/1)" />

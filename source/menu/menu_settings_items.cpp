@@ -376,8 +376,12 @@ static const SettingItem generalItems[] = {
 };
 
 // Look (user 27/11: the theme and how the lists look, in a page of their own)
+static void BgPictureChange() { WiiSettings.bgPicture ^= 1; }
+static void BgPictureValue(char *out, int len) { V("%s", WiiSettings.bgPicture ? "On" : "Off"); }
+
 static const SettingItem lookItems[] = {
 	SECTION("Screen"),
+	{ "Background Picture",  false, NULL, BgPictureChange,      BgPictureValue, "The picture fundo.jpg of the app folder behind the menus." },
 	{ "Zoom of the Interface", false, NULL, ScreenAreaZoomChange, ScreenAreaZoomValue, "Texts and buttons bigger or smaller." },
 	SECTION("Lists"),
 	{ "Rows",                false, NULL, RowHeightChange,      RowHeightValue, "Compact: more files and more of each name, as in WiiMC (lists of files)." },

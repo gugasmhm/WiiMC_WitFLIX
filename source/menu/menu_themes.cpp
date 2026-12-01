@@ -31,6 +31,7 @@
 #include "look/look_sdthemes.h"
 #include "look/look_images.h" // LookBackground // LookSdThemeLoad
 #include <stdio.h>
+#include "appfiles.h" // AppFilePath: fundo.jpg
 #include "utils/gettext.h"
 #include "video.h" // screenwidth
 
@@ -104,6 +105,7 @@ GXColor ThemeButtonColor(bool over)
 	return over ? (GXColor){255, 255, 255, 80} : (GXColor){255, 255, 255, 36};
 }
 static int appliedSetting = -1;
+static int appliedBgPicture = -1; // WiiSettings.bgPicture when it was put on the screen
 static char appliedSdTitle[64] = ""; // its name (theme.xml), shown in Settings
 static char appliedSd[64] = "";  // WiiSettings.themeSd when it was put on the screen        // WiiSettings.theme when it was put on the screen
 
@@ -220,6 +222,16 @@ void ApplyTheme()
 	if(WiiSettings.themeSd[0] && !baseThisTime && !LookSdThemeLoad(WiiSettings.themeSd, appliedSdTitle, sizeof(appliedSdTitle)))
 		printf("theme: the theme of the SD \"%s\" could not be read: %s is used\n", WiiSettings.themeSd, themes[t].name);
 	snprintf(appliedSd, sizeof(appliedSd), "%s", WiiSettings.themeSd);
+	// WitFLIX: the picture of the app folder (fundo.jpg, or fundo.png) behind the menus
+	if(WiiSettings.bgPicture && !LookBackground())
+	{
+		char path[1024];
+		static const char *names[] = { "fundo.jpg", "fundo.png" };
+		for(int i = 0; i < 2 && !LookBackground(); i++)
+			if(AppFilePath(names[i], path, sizeof(path)))
+				LookBackgroundUse(path);
+	}
+	appliedBgPicture = WiiSettings.bgPicture;
 	ThemeBackgroundShow();
 	TopBarFollowTheme();
 	if(bg) bg->SetImage(th->bg, *th->bgSize);
@@ -264,7 +276,7 @@ const char *ThemeSdTitle()
 // theme would change at every visit otherwise)
 void ApplyThemeIfChanged()
 {
-	if(WiiSettings.theme != appliedSetting || strcmp(WiiSettings.themeSd, appliedSd) != 0)
+	if(WiiSettings.theme != appliedSetting || WiiSettings.bgPicture != appliedBgPicture || strcmp(WiiSettings.themeSd, appliedSd) != 0)
 		ApplyTheme();
 }
 
