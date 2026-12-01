@@ -218,12 +218,12 @@ static GuiImage *settingsBtnOverImg = NULL;
 static GuiImage *settingsBtnHighlightImg = NULL;
 
 int menuCurrent = -1;
-int menuPrevious = MENU_BROWSE_VIDEOS;
+int menuPrevious = MENU_BROWSE_ONLINEMEDIA;
 // the area the music player was opened from (a file list): its lit tab, its
 // path and where B goes back. Not menuPrevious: through the settings that
 // became the settings, and B looped player <-> settings (user 28/11, radio)
-int menuPlayerFrom = MENU_BROWSE_MUSIC;
-static int menuUndo = MENU_BROWSE_VIDEOS;
+int menuPlayerFrom = MENU_BROWSE_ONLINEMEDIA;
+static int menuUndo = MENU_BROWSE_ONLINEMEDIA;
 
 // threads
 static lwp_t guithread = LWP_THREAD_NULL;
@@ -675,8 +675,7 @@ static void AreaKeys()
 	if(dir == 0)
 		return;
 
-	static const int areas[] = { MENU_BROWSE_VIDEOS, MENU_BROWSE_MUSIC, MENU_DVD,
-		MENU_BROWSE_ONLINEMEDIA, MENU_SETTINGS };
+	static const int areas[] = { MENU_BROWSE_ONLINEMEDIA, MENU_SETTINGS };
 	const int count = sizeof(areas) / sizeof(areas[0]);
 
 	int here = menuCurrent >= MENU_SETTINGS ? MENU_SETTINGS : menuCurrent;
@@ -690,7 +689,7 @@ static void AreaKeys()
 	int next = cur;
 	do
 		next = (next + dir + count) % count;
-	while(areas[next] == MENU_DVD && WiiSettings.dvdDisabled);
+	while(0);
 
 	// GC controller can crash if screensaver is active.
 	if(screensaverThreadHalt != 0)
@@ -1525,6 +1524,13 @@ static void SetupTopLine()
 	menuWindow->Append(dvdBtn);
 	menuWindow->Append(onlineBtn);
 	menuWindow->Append(settingsBtn);
+	// WitFLIX: only Online Media and Settings
+	GuiButton *hidden[] = { videosBtn, musicBtn, dvdBtn };
+	for(int i = 0; i < 3; i++)
+	{
+		hidden[i]->SetVisible(false);
+		hidden[i]->SetState(STATE_DISABLED);
+	}
 	PlaceTopIcons();
 
 	nowPlaying = new GuiText(NULL, 18, look.text);
@@ -1902,7 +1908,7 @@ void WiiMenu()
 				MenuPlayer(); // menu_player.cpp
 				break;
 			default: // unrecognized menu
-				MenuBrowse(MENU_BROWSE_VIDEOS);
+				MenuBrowse(MENU_BROWSE_ONLINEMEDIA);
 				break;
 		}
 

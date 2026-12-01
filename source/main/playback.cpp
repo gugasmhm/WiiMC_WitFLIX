@@ -71,6 +71,8 @@ static void SetOnlineStreamOptions(const char *file)
 	if(q < 0 || q >= ONLINE_QUALITY_MODES) q = ONLINE_QUALITY_360;
 	wii_hls_max_height = heights[q];
 	wii_stop_if_slow = IsOnlineVideo(file) ? WiiSettings.onlineStopSlow : 1;
+	if(!WiiSettings.heavyWarning) // WitFLIX: keep playing, even dropping frames
+		wii_stop_if_slow = 0;
 }
 
 // network_useragent is MPlayer's (stream/network.c); the declaration is the

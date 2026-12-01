@@ -185,7 +185,7 @@ void TopBarPlace()
 void TopBarShowArea(int menu)
 {
 	if(menu == MENU_PLAYER)
-		menu = MENU_BROWSE_MUSIC;
+		menu = MENU_BROWSE_ONLINEMEDIA; // WitFLIX: radio comes from there
 	if(menu > MENU_SETTINGS)
 		menu = MENU_SETTINGS;
 	if(menu == shownMenu)

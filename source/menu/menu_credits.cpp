@@ -97,7 +97,7 @@ static void CreditsWindow()
 
 	// about the program, small and lighter, in the middle
 	char creditLine[200];
-	snprintf(creditLine, sizeof(creditLine), gettext("WiiMC+ %s by Passha64, made with the help of AI."), APPVERSION);
+	snprintf(creditLine, sizeof(creditLine), gettext("WitFLIX %s, based on WiiMC+ by Passha64."), APPVERSION);
 	const char *foot[3] = { "Based on WiiMC 3.1.0", creditLine, "Free software under the GNU GPL v3 (libsmb2: LGPL 2.1)." };
 	y += 8; // (was 14: room for the dedication under them)
 	for(int k = 0; k < 3; k++)

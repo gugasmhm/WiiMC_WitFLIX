@@ -2848,3 +2848,12 @@ msgstr "Compactas: mais arquivos e mais letras de cada nome, como no WiiMC (list
 
 msgid "Medium"
 msgstr "Médias"
+
+msgid "Heavy Video Warning"
+msgstr "Aviso de vídeo pesado"
+
+msgid "The screen saying a video is too heavy."
+msgstr "A tela que avisa que o vídeo é pesado demais."
+
+msgid "WitFLIX %s, based on WiiMC+ by Passha64."
+msgstr "WitFLIX %s, baseado no WiiMC+ de Passha64."

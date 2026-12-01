@@ -17,7 +17,7 @@
 <file app="WiiMC" version="1.1.2">
 
 <section name="Global" description="Global Settings">
-	<setting name="language" value="1" description="Menu language (1 English, 4 Español, 3 Français, 2 Deutsch, 5 Italiano, 16 Português, 12 Português Brasil, 0 Japanese)" />
+	<setting name="language" value="12" description="Menu language (1 English, 4 Español, 3 Français, 2 Deutsch, 5 Italiano, 16 Português, 12 Português Brasil, 0 Japanese)" />
 	<setting name="volume" value="50" description="Volume (0-100)" />
 	<setting name="hideExtensions" value="1" description="Hide filename extensions (0/1)" />
 	<setting name="exitAction" value="0" description="Exit action (0 auto, 1 Wii menu, 2 power off, 3 loader)" />
@@ -40,7 +40,7 @@
 	<setting name="screensaverDelay" value="300" description="Screensaver delay in seconds" />
 	<setting name="inactivityShutdown" value="2" description="Power off after this many hours of inactivity (0 never)" />
 	<setting name="startArea" value="3" description="Starting area (0 videos, 1 music, 2 DVD, 3 online media)" />
-	<setting name="theme" value="0" description="Theme (0 default, 1 blue, 2 green, 3 red, 4 orange, 5 grey, 6 random)" />
+	<setting name="theme" value="13" description="Theme (0 default, 1 blue, 2 green, 3 red, 4 orange, 5 grey, 6 random)" />
 	<setting name="themeSd" value="" description="Theme from the SD: a folder in temi with a tema.xml (empty: the theme above)" />
 	<setting name="debug" value="0" description="Diagnostics (0 off, 1 logs, 2 logs+video stats, 3 logs+full panel, 4 full)" />
 	<setting name="remotePower" value="0" description="Wii Remote power button (0 closes WiiMC+, 1 turns off only the remote)" />
@@ -74,6 +74,7 @@
 	<setting name="onlineQuality" value="1" description="TV channel quality (0 lowest, 1 360p, 2 480p, 3 720p, 4 highest)" />
 	<setting name="onlineFrameDrop" value="2" description="Online Media frame dropping (0 off, 1 auto, 2 always)" />
 	<setting name="onlineSkipLoop" value="1" description="Online Media: skip deblocking filter" />
+	<setting name="heavyWarning" value="1" description="Warn about videos too heavy for the Wii (0/1)" />
 	<setting name="onlineStopSlow" value="1" description="Online Media: stop channels too heavy for the Wii" />
 	<setting name="onlineCheckCerts" value="0" description="https: refuse sites with a certificate that is not valid (0/1)" />
 </section>

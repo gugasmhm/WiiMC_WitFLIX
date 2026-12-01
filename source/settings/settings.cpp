@@ -782,7 +782,9 @@ bool LoadSettings()
 	tls_set_ca_file(filepath);
 
 	AppFilePath(APPFILE_ONLINEMEDIA, filepath, sizeof(filepath));
-	CopyDefaultFile(filepath, APPFILE_ONLINEMEDIA_DEFAULT);
+	// WitFLIX: the fixed list first; a onlinemedia.xml of the user adds to it
+	if(!LoadEmbeddedOnlineMedia())
+		CopyDefaultFile(filepath, APPFILE_ONLINEMEDIA_DEFAULT);
 	LoadOnlineMediaFile(filepath);
 
 	settingsLoaded = true; // attempted to load settings

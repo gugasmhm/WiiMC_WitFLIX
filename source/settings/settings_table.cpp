@@ -53,7 +53,7 @@ static const int guiZooms[] = { 100, 102, 104, 106, 108, 110, 112, 115, 120 };
 
 const SettingDef settingTable[] = {
 	// Global
-	INT_L("language", G, "Language", language, LANG_ENGLISH, languagesOffered, LANG_ENGLISH),
+	INT_L("language", G, "Language", language, LANG_BRAZILIAN_PORTUGUESE, languagesOffered, LANG_BRAZILIAN_PORTUGUESE),
 	INT_R("volume", G, "Volume", volume, 50, 0, 100, 50),
 	INT_L("hideExtensions", G, "Hide filename extensions", hideExtensions, 1, L01, 1),
 	INT_R("exitAction", G, "Exit action", exitAction, EXIT_AUTO, 0, EXIT_LOADER, EXIT_AUTO),
@@ -77,7 +77,7 @@ const SettingDef settingTable[] = {
 	INT_R("inactivityShutdown", G, "Inactivity shutdown", inactivityShutdown, 2, 0, 8, 2),
 	INT_L("lockFolders", G, "Static folders", lockFolders, 0, L01, 0),
 	INT_R("startArea", G, "Starting area", startArea, MENU_BROWSE_ONLINEMEDIA, MENU_BROWSE_VIDEOS, MENU_BROWSE_ONLINEMEDIA, MENU_BROWSE_VIDEOS),
-	INT_R("theme", G, "Theme", theme, THEME_DEFAULT, THEME_DEFAULT, THEME_RANDOM, THEME_DEFAULT),
+	INT_R("theme", G, "Theme", theme, THEME_BLACK_GOLD, THEME_DEFAULT, THEME_RANDOM, THEME_BLACK_GOLD),
 	TXT("themeSd", G, "Theme from the SD: a folder in temi (empty: the theme above)", themeSd, "", 0),
 	INT_R("networkStart", G, "Network start: 0 with WiiMC+, 1 only when needed", networkStart, 1, 0, 1, 1), // default When Needed (the user, 19/11)
 	INT_N("debug", G, "Debug", debug, 0, 0),
@@ -152,6 +152,7 @@ const SettingDef settingTable[] = {
 	INT_R("onlineQuality", O, "TV channel quality (0 lowest, 1 360p, 2 480p, 3 720p, 4 highest)", onlineQuality, ONLINE_QUALITY_360, 0, ONLINE_QUALITY_MODES - 1, ONLINE_QUALITY_360),
 	INT_R("onlineFrameDrop", O, "Online Media frame dropping (0 off, 1 auto, 2 always)", onlineFrameDrop, FRAMEDROPPING_ALWAYS, FRAMEDROPPING_DISABLED, FRAMEDROPPING_ALWAYS, FRAMEDROPPING_ALWAYS),
 	INT_L("onlineSkipLoop", O, "Online Media: skip deblocking filter", onlineSkipLoop, 1, L01, 1),
+	INT_L("heavyWarning", O, "Warn about videos too heavy for the Wii", heavyWarning, 1, L01, 1),
 	INT_L("onlineStopSlow", O, "Online Media: stop channels too heavy for the Wii", onlineStopSlow, 1, L01, 1),
 	INT_L("onlineCheckCerts", O, "https: refuse sites with a certificate that is not valid (0/1)", onlineCheckCerts, 0, L01, 0), // the user's choice: open them anyway (fix224)
 	TXT("onlinemediaFolder", O, "Online media folder", onlinemediaFolder, "", 0), // checked in SettingsSpecialCheck
@@ -254,8 +255,9 @@ static void SettingsSpecialCheck()
 		WiiSettings.sortDescending = (WiiSettings.sortMode == SORT_DATE);
 	if(WiiSettings.musicSortDescending != 0 && WiiSettings.musicSortDescending != 1)
 		WiiSettings.musicSortDescending = (WiiSettings.musicSortMode == SORT_DATE);
-	if(WiiSettings.dvdDisabled && WiiSettings.startArea == MENU_DVD)
-		WiiSettings.startArea = MENU_BROWSE_VIDEOS;
+	// WitFLIX: only Online Media; no DVD
+	WiiSettings.startArea = MENU_BROWSE_ONLINEMEDIA;
+	WiiSettings.dvdDisabled = 1;
 
 	if(WiiSettings.audioLanguage[0] != 0 && !InLanguages(WiiSettings.audioLanguage))
 		WiiSettings.audioLanguage[0] = 0;

@@ -275,6 +275,7 @@ struct SWiiSettings {
 	int 	onlineQuality;    // ONLINE_QUALITY_*: quality picked in an HLS master list
 	int 	onlineFrameDrop;  // FRAMEDROPPING_* for Online Media videos (default Always)
 	int 	onlineSkipLoop;   // 1 = skip the deblocking filter (faster)
+	int 	heavyWarning;     // 0 = never show "video too heavy" (WitFLIX)
 	int 	onlineStopSlow;   // 1 = stop a channel the Wii cannot play in time
 	int 	onlineCheckCerts; // https: 1 = refuse a site whose certificate is not valid (tls_check_certs)
 	char	onlinemediaFolder[MAXPATHLEN];

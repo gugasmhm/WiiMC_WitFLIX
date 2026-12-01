@@ -367,7 +367,6 @@ static const SettingItem pointerItems[] = {
 static const SettingItem generalItems[] = {
 	SECTION("Language and start"),
 	{ "Language",            false, NULL, LanguageChange,       LanguageValue, "The language of the menus and messages." },
-	{ "Starting Section",    false, NULL, StartAreaChange,      StartAreaValue, "Where WiiMC+ opens." },
 	SECTION("Turning off"),
 	{ "Turn-off Timer",      false, NULL, SleepTimerChange,     SleepTimerValue, "Turns the Wii off after a while." },
 	{ "Inactivity Shutdown", false, NULL, InactivityChange,     InactivityValue, "If you touch nothing." },
@@ -663,6 +662,9 @@ static void VideosFolderChange()
 }
 static void VideosFolderValue(char *out, int len) { V("%s", WiiSettings.videosFolder[0] ? WiiSettings.videosFolder : gettext("Not set")); }
 
+static void HeavyWarningChange() { WiiSettings.heavyWarning ^= 1; }
+static void HeavyWarningValue(char *out, int len) { V("%s", WiiSettings.heavyWarning ? "On" : "Off"); }
+
 static const SettingItem videoItems[] = {
 	SECTION("Language and resume"),
 	{ "Language of the Audio",   false, NULL, AudioLanguageChange, AudioLanguageValue, "If the video has more than one." },
@@ -677,6 +679,7 @@ static const SettingItem videoItems[] = {
 	{ "Jump Back",               false, NULL, SkipBackChange,      SkipBackValue, "How far back the button goes" },
 	{ "Jump Forward",            false, NULL, SkipFwdChange,       SkipFwdValue, "How far forward the button goes" },
 	SECTION("Videos from the network"),
+	{ "Heavy Video Warning",     false, NULL, HeavyWarningChange,  HeavyWarningValue, "The screen saying a video is too heavy." },
 	{ "Wait Before Playing",     false, NULL, VideoCacheChange,    VideoCacheValue, "Longer: it starts later, stops less." }, // was "Cache Fill"
 };
 
@@ -1115,9 +1118,6 @@ const SettingSection settingSections[] = {
 	{ MENU_SETTINGS_SUBTITLES,   "Subtitles",                false, ITEMS(subtitleItems), NULL,         look_set_subs_png,    "Subtitles" },
 	{ MENU_SETTINGS_ARTWORK,     "Screensaver",              false, ITEMS(artworkItems),  NULL,         look_set_saver_png,   "Screensaver" },
 	{ MENU_SETTINGS_ONLINEMEDIA, "Online Media and Radio",   false, ITEMS(onlineItems),   NULL,         look_set_online_png,  "Online and Radio" },
-	{ MENU_SETTINGS_FOLDERS,     "Folders",                  false, ITEMS(folderItems),   NULL,         look_set_folders_png, "Folders" },
-	{ MENU_SETTINGS_NETWORK,     "Network",                  false, NULL, 0,              NULL,         look_set_network_png, "Network" }, // a screen of its own
-	{ MENU_SETTINGS_DVD,         "DVD",                      false, ITEMS(dvdItems),      DvdLeave,     look_set_dvd_png,     "DVD" },
 };
 const int settingSectionCount = (int)(sizeof(settingSections)/sizeof(settingSections[0]));
 

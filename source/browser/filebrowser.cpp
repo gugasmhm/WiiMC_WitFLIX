@@ -901,6 +901,7 @@ int BrowserChangeFolder(bool updateDir, bool waitParse)
 		}
 	}
 	// media servers on the network (found when the folder is opened)
+	if(0) // WitFLIX: DLNA hidden
 	{
 		BROWSERENTRY *entry;
 		entry=AddEntryFiles();
