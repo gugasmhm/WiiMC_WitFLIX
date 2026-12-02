@@ -628,8 +628,8 @@ nomemParseDirEntries:
 		}
 	}
 
-	// Sort the file list
-	if(i > 0)
+	// Sort the file list (WitFLIX: not in Online Media: the order of the list)
+	if(i > 0 && browser.menu != MENU_BROWSE_ONLINEMEDIA)
 		SortBrowser(&browser, FileSortCallback);
 
 	// paused (SuspendParseThread): keep the folder open and the position, so

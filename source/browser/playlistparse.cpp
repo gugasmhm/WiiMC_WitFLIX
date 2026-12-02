@@ -882,8 +882,7 @@ int ParseOnlineMedia()
 	}
 	BrowserUnlock();
 
-	// Sort the file list
-	SortBrowser(&browser, FileSortCallback);
+	// WitFLIX: Online Media keeps the order of onlinemedia.xml (no sorting)
 
 	if(browser.lastdir[0] != 0)
 		FindDirectory(); // try to find and select the last directory

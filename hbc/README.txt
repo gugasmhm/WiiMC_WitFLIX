@@ -4,13 +4,13 @@ WitFLIX - streaming no Nintendo Wii
 Instalacao
 ----------
 Copie a pasta "apps" para a raiz do cartao SD (ou pendrive) e abra o WitFLIX
-pelo Homebrew Channel. Ele fica em apps/witflix.
+pelo Homebrew Channel. Ele fica em apps/wiimc.
 
 Listas
 ------
 A lista principal pode vir fixa dentro do programa. O que voce colocar em
-apps/witflix/onlinemedia.xml e somado a ela. Arquivos .m3u, .m3u8 ou .pls em
-apps/witflix/lists aparecem em "Minhas listas".
+apps/wiimc/onlinemedia.xml e somado a ela. Arquivos .m3u, .m3u8 ou .pls em
+apps/wiimc/lists aparecem em "Minhas listas".
 
 Ao atualizar
 ------------

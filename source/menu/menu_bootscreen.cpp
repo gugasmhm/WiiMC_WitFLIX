@@ -118,10 +118,10 @@ void BootScreenStart()
 	win->Append(themeTxt);
 
 	// user 28/11: B puts back the default theme and the usual picture (no 576p)
-	hint1 = new GuiText(gettext("Black screen or trouble with the theme?"), 18, WHITE);
+	hint1 = new GuiText(gettext("FREE. DO NOT PAY, DO NOT RENT."), 22, (GXColor){0xe8, 0xb8, 0x30, 0xff});
 	hint1->SetAlignment(ALIGN_CENTRE, ALIGN_TOP);
-	hint1->SetPosition(0, 378);
-	hint2 = new GuiText(gettext("Hold B to put back the default theme and picture."), 18, WHITE);
+	hint1->SetPosition(0, 384);
+	hint2 = new GuiText(NULL, 18, WHITE); // WitFLIX: no hint; holding B still puts back the picture
 	hint2->SetAlignment(ALIGN_CENTRE, ALIGN_TOP);
 	hint2->SetPosition(0, 402);
 	win->Append(hint1);

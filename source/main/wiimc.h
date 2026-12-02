@@ -13,8 +13,8 @@
 #include "player_events.h" // what MPlayer calls in WiiMC
 
 #define APPNAME			"WitFLIX"
-#define APPVERSION		"2.3.0"
-#define APPFOLDER		"witflix"
+#define APPVERSION		"2.4.0"
+#define APPFOLDER		"wiimc" // the Channel of everyone who has WiiMC keeps working
 
 // HTTP User-Agent ("WiiMC/3.1.0 (IOSxx)"). It is kept as the one of WiiMC 3.1.0
 // on purpose: some services (e.g. RiiTube) may recognise it, so it must not

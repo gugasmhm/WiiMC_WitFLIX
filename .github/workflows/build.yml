@@ -25,10 +25,10 @@ jobs:
     - name: Copy Wii artifacts
       if: ${{ matrix.image == 'Wii' }}
       run: |
-        mkdir -p dist/WiiMC/apps/witflix
-        cp -r hbc/* dist/WiiMC/apps/witflix/
-        cp LICENSE dist/WiiMC/apps/witflix/LICENSE.txt
-        cp executables/wiimc.dol dist/WiiMC/apps/witflix/boot.dol
+        mkdir -p dist/WiiMC/apps/wiimc
+        cp -r hbc/* dist/WiiMC/apps/wiimc/
+        cp LICENSE dist/WiiMC/apps/wiimc/LICENSE.txt
+        cp executables/wiimc.dol dist/WiiMC/apps/wiimc/boot.dol
 
     - name: Upload Wii artifacts
       uses: actions/upload-artifact@v4
