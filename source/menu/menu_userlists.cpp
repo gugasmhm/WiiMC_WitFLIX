@@ -404,10 +404,42 @@ static void ListOptions(const char *list, const char *path, int top, int rows)
 	}
 }
 
+// WitFLIX: A held on a film, series or channel of Online Media (not in a
+// list of My Lists): "Save to a list" (the favourites, a .m3u file in the
+// lists folder of the app: nothing online)
+static bool OnlineEntryFavourite(char *url, int ulen, char *name, int nlen, char *logo, int llen)
+{
+	if(menuCurrent != MENU_BROWSE_ONLINEMEDIA)
+		return false;
+	char inList[USERLIST_NAME_LEN];
+	BrowserLock();
+	bool ok = !UserListFromPath(browser.dir, inList, sizeof(inList)) && browser.selIndex &&
+		browser.selIndex->file && browser.selIndex->type != TYPE_FOLDER &&
+		IsWebAddress(browser.selIndex->file);
+	if(ok)
+	{
+		snprintf(url, ulen, "%s", browser.selIndex->file);
+		snprintf(name, nlen, "%s", browser.selIndex->display ? browser.selIndex->display : browser.selIndex->file);
+		snprintf(logo, llen, "%s", browser.selIndex->image && IsWebAddress(browser.selIndex->image) ? browser.selIndex->image : "");
+	}
+	BrowserUnlock();
+	return ok;
+}
+
 bool UserListsHoldA(int top, int rows)
 {
 	char list[USERLIST_NAME_LEN], path[MAXPATHLEN];
+	char favUrl[MAXPATHLEN], favName[256], favLogo[512];
 	bool onList = ListHasOptions(list, sizeof(list), path, sizeof(path));
+	bool onFav = !onList && !ListEntryHasOptions() &&
+		OnlineEntryFavourite(favUrl, sizeof(favUrl), favName, sizeof(favName), favLogo, sizeof(favLogo));
+	if(onFav)
+	{
+		if(!ListEntryHeldLong())
+			return false; // a press: it plays as usual
+		SaveToListPanel(favUrl, favName, favLogo, screenwidth - LOOK_MARGIN, top, USERLIST_TV);
+		return true;
+	}
 	if(!onList && !ListEntryHasOptions())
 		return false;
 	if(!ListEntryHeldLong())

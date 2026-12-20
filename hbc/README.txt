@@ -12,6 +12,14 @@ A lista principal pode vir fixa dentro do programa. O que voce colocar em
 apps/wiimc/onlinemedia.xml e somado a ela. Arquivos .m3u, .m3u8 ou .pls em
 apps/wiimc/lists aparecem em "Minhas listas".
 
+Favoritos
+---------
+Na Midia online, segure o botao A (meio segundo) num filme, serie ou canal
+para abrir "Salvar em uma lista" e marque "Favoritos". Eles ficam no arquivo
+apps/wiimc/lists/Favourite channels.m3u (so no seu Wii, nada online) e
+aparecem em "Minhas listas". Dentro da lista, segurar A permite renomear,
+remover ou mover o item.
+
 Ao atualizar
 ------------
 Copie a pasta "apps" inteira por cima da antiga (inclusive fonts/, usada
