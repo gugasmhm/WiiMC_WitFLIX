@@ -22,6 +22,7 @@ void TopBarPlace();
 // the area now shown: its tab gets the box and the name
 void TopBarShowArea(int menu);
 
+void TopBarWitflix(GuiButton *online, GuiButton *settings); // WitFLIX: logo tab and written Settings
 GuiButton *TopBarLogo(); // the logo written (the drafts)
 bool TopBarTabCentre(int menu, int *x, int *y); // the bench: punta-area
 

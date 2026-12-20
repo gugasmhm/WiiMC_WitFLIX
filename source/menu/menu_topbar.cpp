@@ -20,7 +20,9 @@
 #include "look/look.h"
 #include "look/look_images.h" // LookImageOfTheme
 #include "look/look_logo.h"
+#include "look_logo_png.h"
 #include "settings.h"
+#include "utils/gettext.h"
 #include "filelist.h"
 
 #define TABS 5
@@ -53,6 +55,46 @@ static LookBox *barLine = NULL;
 // picture (area_mark.png, 128x8: a stretch of the line lit, under the tab)
 // instead of a box; ours is empty, so the built-in themes draw as before
 static GuiImageData *markData = NULL;
+
+// WitFLIX: the first tab is the logo WitFLIX (Online Media, never boxed: the
+// gold FLIX would vanish on the gold box); the other one is the word
+// "Settings" written at the right end of the bar, no icon
+#define LOGO_H 28
+static GuiImageData *wfLogoData = NULL;
+static GuiImage *wfLogo = NULL;
+static int wfLogoW = 0;
+
+void TopBarWitflix(GuiButton *online, GuiButton *settings)
+{
+	wfLogoData = new GuiImageData(look_logo_png);
+	f32 sc = (f32)LOGO_H / wfLogoData->GetHeight();
+	wfLogoW = (int)(wfLogoData->GetWidth() * sc);
+	wfLogo = new GuiImage(wfLogoData);
+	wfLogo->SetScale(sc);
+	wfLogo->SetAlignment(ALIGN_LEFT, ALIGN_MIDDLE);
+	// GetLeft keeps the left edge of a scaled picture, so only the height is centred
+	wfLogo->SetPosition(TAB_PAD, 0);
+	for(int i = 0; i < tabCount; i++)
+	{
+		AreaTab *t = &tabs[i];
+		if(t->btn == online)
+		{
+			t->btn->SetIcon(wfLogo);
+			t->btn->SetIconOver(NULL);
+			t->btn->SetTooltip(NULL);
+			t->tip = NULL;
+			t->label->SetText("");
+		}
+		else if(t->btn == settings)
+		{
+			t->icon->SetVisible(false);
+			t->iconOver->SetVisible(false);
+			t->label->SetText(gettext("Settings"));
+			t->label->SetPosition(TAB_PAD, 0);
+			t->tip = NULL;
+		}
+	}
+}
 
 static bool ThemeHas(const u8 *png)
 {
@@ -152,11 +194,21 @@ void TopBarPlace()
 		if(!t->btn->IsVisible())
 			continue;
 		bool on = t->menu == shownMenu;
-		int w = on ? TAB_W + t->label->GetTextWidth() + 14 : TAB_W;
+		bool isLogo = wfLogo && t->menu == MENU_BROWSE_ONLINEMEDIA;
+		bool isSet = wfLogo && t->menu == MENU_SETTINGS;
+		int w = isLogo ? wfLogoW + 2 * TAB_PAD
+			: isSet ? t->label->GetTextWidth() + 2 * TAB_PAD + 6
+			: on ? TAB_W + t->label->GetTextWidth() + 14 : TAB_W;
 		t->btn->SetSize(w, TAB_H);
 		t->box->SetSize(w, TAB_H);
 		t->boxOver->SetSize(w, TAB_H);
-		if(marks)
+		if(isLogo)
+		{
+			t->btn->SetImage(NULL);
+			t->btn->SetImageOver(NULL);
+			t->btn->SetIconOver(NULL);
+		}
+		else if(marks)
 		{
 			// the line lit under the area (centred on it: line 63-65, mark 8 tall)
 			int my = LOOK_TOPBAR + 1 - 4 - BAR_TOP;
@@ -173,8 +225,15 @@ void TopBarPlace()
 			t->btn->SetIconOver(NULL);
 		}
 		t->icon->SetTint(on ? look.text : look.text2);
-		t->label->SetVisible(on);
-		t->btn->SetTooltip(on ? NULL : t->tip); // the name is written: no tooltip
+		t->label->SetVisible(isSet ? true : isLogo ? false : on);
+		if(isSet)
+			t->label->SetColor(on ? look.text : look.text2);
+		t->btn->SetTooltip(on || isLogo || isSet ? NULL : t->tip); // the name is written: no tooltip
+		if(isSet)
+		{
+			t->btn->SetPosition(screenwidth - LOOK_MARGIN - w, BAR_TOP);
+			continue;
+		}
 		t->btn->SetPosition(x, BAR_TOP);
 		x += w + (TAB_PITCH - TAB_W);
 	}

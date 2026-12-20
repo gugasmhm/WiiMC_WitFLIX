@@ -1489,7 +1489,7 @@ static void SetupMenuWindow()
 	logoBtn->SetSelectable(false);
 //	logoBtn->SetTooltip(logoBtnTip);
 	logoBtn->SetUpdateCallback(DisplayCredits);
-	menuWindow->Append(logoBtn);
+	// WitFLIX: the little logo of the corner is gone (the logo is the first tab)
 	ApplyTheme(); // background, buttons and logo of the theme (meta.xml for now: settings not loaded yet)
 }
 
@@ -1531,6 +1531,7 @@ static void SetupTopLine()
 		hidden[i]->SetVisible(false);
 		hidden[i]->SetState(STATE_DISABLED);
 	}
+	TopBarWitflix(onlineBtn, settingsBtn);
 	PlaceTopIcons();
 
 	nowPlaying = new GuiText(NULL, 18, look.text);
