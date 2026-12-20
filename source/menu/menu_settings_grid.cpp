@@ -151,7 +151,7 @@ void SettingsGrid::SetHint(int i, const char *h)
 // over a short name (the drafts, 1-Home); fewer: 2 columns, name and line
 int SettingsGrid::Columns()
 {
-	return count > 10 ? 4 : 2;
+	return (count > 10 || headBtn) ? 4 : 2; // WitFLIX: with the strip, always 4 columns under it (2 columns put the tiles over the strip: Geral and Visual opened Calibrate)
 }
 
 void SettingsGrid::Place()
