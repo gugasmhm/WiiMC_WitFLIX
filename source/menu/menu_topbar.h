@@ -19,6 +19,7 @@ GuiButton *TopBarAddTab(const u8 *iconPng, const char *name, int menu,
 	UpdateCallback onA, GuiTrigger *trigA, GuiTooltip *tip);
 // places the tabs again (after showing or hiding one: DVD)
 void TopBarPlace();
+void TopBarCheckWidth(); // every frame: the width of the written Settings
 // the area now shown: its tab gets the box and the name
 void TopBarShowArea(int menu);
 

@@ -1,2 +1,2 @@
-2.7.2
-Baixe a versao nova no GitHub: github.com/gugasmhm/WiiMC_WitFLIX
+2.7.3
+Novidades: tela Sobre e correcoes. Baixe no GitHub: github.com/gugasmhm/WiiMC_WitFLIX

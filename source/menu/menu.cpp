@@ -565,6 +565,7 @@ extern "C" void DoMPlayerGuiDraw()
 		return;
 	}
 
+	TopBarCheckWidth(); // the tab "Settings" as wide as its text now
 	mainWindow->Draw();
 	if(volumePopup) volumePopup->Draw(); // look.h
 	if(infoPopup) infoPopup->Draw(); // look_infopopup.h

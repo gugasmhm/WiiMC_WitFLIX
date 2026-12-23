@@ -364,6 +364,18 @@ static const SettingItem pointerItems[] = {
 	{ "Power Button",        false, NULL, RemotePowerChange,    RemotePowerValue, "What the Power button of the remote does" },
 };
 
+static void AboutChange()
+{
+	char text[400];
+	int n = snprintf(text, sizeof(text), gettext("WitFLIX %s"), APPVERSION);
+	n += snprintf(text + n, sizeof(text) - n, "\n%s", gettext("By gugasmhm"));
+	n += snprintf(text + n, sizeof(text) - n, "\n%s", gettext("Based on WiiMC+ by Passha64 and WiiMC by Tantric."));
+	n += snprintf(text + n, sizeof(text) - n, "\n%s", gettext("Free software under the GNU GPL v3."));
+	snprintf(text + n, sizeof(text) - n, "\n%s", "github.com/gugasmhm/WiiMC_WitFLIX");
+	WindowPrompt("About", text, "OK", NULL);
+}
+static void AboutValue(char *out, int len) { V("%s", APPVERSION); }
+
 static void UpdateCheckChange() { WiiSettings.updateCheck ^= 1; }
 static void UpdateCheckValue(char *out, int len) { V("%s", WiiSettings.updateCheck ? "On" : "Off"); }
 
@@ -375,6 +387,8 @@ static const SettingItem generalItems[] = {
 	{ "Turn-off Timer",      false, NULL, SleepTimerChange,     SleepTimerValue, "Turns the Wii off after a while." },
 	{ "Inactivity Shutdown", false, NULL, InactivityChange,     InactivityValue, "If you touch nothing." },
 	{ "Action on Exit",      false, NULL, ExitActionChange,     ExitActionValue, "What Home > Exit does." },
+	SECTION("About"),
+	{ "About",               false, NULL, AboutChange,          AboutValue, "Version, credits and the project page." },
 	SECTION("Problems"),
 	{ "Diagnostics",         false, NULL, DiagnosticsChange,    DiagnosticsValue, "Saves what happens, to send if something goes wrong." }, // user's choice: normal (to send logs)
 };

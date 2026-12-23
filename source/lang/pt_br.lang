@@ -2878,3 +2878,21 @@ msgstr "Nova versão"
 
 msgid "WitFLIX %s is available (you have %s)."
 msgstr "O WitFLIX %s está disponível (você tem a %s)."
+
+msgid "About"
+msgstr "Sobre"
+
+msgid "Version, credits and the project page."
+msgstr "Versão, créditos e a página do projeto."
+
+msgid "WitFLIX %s"
+msgstr "WitFLIX %s"
+
+msgid "By gugasmhm"
+msgstr "Por gugasmhm"
+
+msgid "Based on WiiMC+ by Passha64 and WiiMC by Tantric."
+msgstr "Baseado no WiiMC+ de Passha64 e no WiiMC de Tantric."
+
+msgid "Free software under the GNU GPL v3."
+msgstr "Software livre sob a GNU GPL v3."

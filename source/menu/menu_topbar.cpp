@@ -184,6 +184,8 @@ GuiButton *TopBarAddTab(const u8 *iconPng, const char *name, int menu,
 #define TAB_W     (2 * TAB_PAD + TAB_ICON)
 #define TAB_PITCH 56
 
+static int lastSetTextW = -1;
+
 void TopBarPlace()
 {
 	bool marks = markData && ThemeHas(look_area_mark_png);
@@ -196,8 +198,10 @@ void TopBarPlace()
 		bool on = t->menu == shownMenu;
 		bool isLogo = wfLogo && t->menu == MENU_BROWSE_ONLINEMEDIA;
 		bool isSet = wfLogo && t->menu == MENU_SETTINGS;
+		if(isSet)
+			lastSetTextW = t->label->GetTextWidth();
 		int w = isLogo ? wfLogoW + 2 * TAB_PAD
-			: isSet ? t->label->GetTextWidth() + 2 * TAB_PAD + 6
+			: isSet ? lastSetTextW + 2 * TAB_PAD + 6
 			: on ? TAB_W + t->label->GetTextWidth() + 14 : TAB_W;
 		t->btn->SetSize(w, TAB_H);
 		t->box->SetSize(w, TAB_H);
@@ -236,6 +240,26 @@ void TopBarPlace()
 		}
 		t->btn->SetPosition(x, BAR_TOP);
 		x += w + (TAB_PITCH - TAB_W);
+	}
+}
+
+// every frame (GUI thread): the written "Settings" is as wide as its text now.
+// The width it had when the bar was made depended on the font and language at
+// that moment and left the word cut at the edge until the first click
+// (video of the user, 23/12)
+void TopBarCheckWidth()
+{
+	if(!wfLogo)
+		return;
+	for(int i = 0; i < tabCount; i++)
+	{
+		AreaTab *t = &tabs[i];
+		if(t->menu == MENU_SETTINGS && t->btn->IsVisible())
+		{
+			if(t->label->GetTextWidth() != lastSetTextW)
+				TopBarPlace();
+			return;
+		}
 	}
 }
 

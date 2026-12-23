@@ -30,3 +30,9 @@ Creditos
 Software livre (GNU GPL v3, veja LICENSE.txt). Baseado no WiiMC+ de Passha64,
 que se baseia no WiiMC 3.1.0 de Tantric e rodries e no WiiMC-SS de Diego A.
 Codigo-fonte: github.com/gugasmhm/WiiMC_WitFLIX (ramo witflix-112).
+
+Aviso de versao nova
+--------------------
+Ao abrir com internet, o WitFLIX le o arquivo hbc/version.txt do GitHub e avisa
+se houver uma versao mais nova. Desligue em Configuracoes > Geral > Verificar
+atualizacoes.
