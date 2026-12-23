@@ -89,7 +89,7 @@ void TopBarWitflix(GuiButton *online, GuiButton *settings)
 		{
 			t->icon->SetVisible(false);
 			t->iconOver->SetVisible(false);
-			t->label->SetText(gettext("Settings"));
+			t->label->SetText("Settings"); // the msgid: ResetText translates it again when the language is loaded
 			t->label->SetPosition(TAB_PAD, 0);
 			t->tip = NULL;
 		}

@@ -21,6 +21,7 @@
 #include "menu.h"
 #include "messages.h" // MessageShow, MessageAskRetry (docs/ERRORS.md)
 #include "menu_internal.h"
+#include "menu_topbar.h"
 #include "wiimc.h"
 #include "settings.h"
 #include "filelist.h"
@@ -36,6 +37,7 @@ static void ResetText()
 
 	if(mainWindow)
 		mainWindow->ResetText();
+	TopBarPlace(); // WitFLIX: the Settings tab is as wide as its text, now translated
 }
 
 static int currentFont = FONT_DEFAULT;
