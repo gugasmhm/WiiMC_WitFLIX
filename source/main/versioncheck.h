@@ -1,7 +1,7 @@
 /****************************************************************************
  * WitFLIX versioncheck.h
- * "New version" notice: once the network is up (it is never started for
- * this), a thread reads a small text file of the GitHub repository:
+ * "New version" notice: a thread starts the network (silently) if nothing
+ * has, then reads a small text file of the GitHub repository:
  *   line 1: the newest version, as 2.7.2
  *   line 2: (optional) a short message to show with it
  * and, when it is newer than APPVERSION, the menu shows a notice once.

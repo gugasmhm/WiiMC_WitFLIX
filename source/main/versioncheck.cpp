@@ -62,7 +62,12 @@ static void *VersionThread(void *arg)
 	for(int i = 0; i < VC_TRIES && !ExitRequested; i++)
 	{
 		sleep(10);
-		if(!NetworkReady()) // never starts the network, waits for the user's
+		// the network starts only when something needs it (Start Network: when
+		// needed) and nothing did: the notice asks for it, silently (user 23/12:
+		// "when it enters WiiMC it does not open the internet")
+		if(!NetworkReady() && !NetworkStarting())
+			InitializeNetwork(true);
+		if(!NetworkReady())
 			continue;
 
 		char url[200];

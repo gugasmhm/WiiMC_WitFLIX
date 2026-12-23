@@ -85,14 +85,7 @@ void TopBarWitflix(GuiButton *online, GuiButton *settings)
 			t->tip = NULL;
 			t->label->SetText("");
 		}
-		else if(t->btn == settings)
-		{
-			t->icon->SetVisible(false);
-			t->iconOver->SetVisible(false);
-			t->label->SetText("Settings"); // the msgid: ResetText translates it again when the language is loaded
-			t->label->SetPosition(TAB_PAD, 0);
-			t->tip = NULL;
-		}
+		// the Settings tab keeps its gear (user 23/12: the written word was cut at the edge)
 	}
 }
 
@@ -184,8 +177,6 @@ GuiButton *TopBarAddTab(const u8 *iconPng, const char *name, int menu,
 #define TAB_W     (2 * TAB_PAD + TAB_ICON)
 #define TAB_PITCH 56
 
-static int lastSetTextW = -1;
-
 void TopBarPlace()
 {
 	bool marks = markData && ThemeHas(look_area_mark_png);
@@ -198,10 +189,7 @@ void TopBarPlace()
 		bool on = t->menu == shownMenu;
 		bool isLogo = wfLogo && t->menu == MENU_BROWSE_ONLINEMEDIA;
 		bool isSet = wfLogo && t->menu == MENU_SETTINGS;
-		if(isSet)
-			lastSetTextW = t->label->GetTextWidth();
 		int w = isLogo ? wfLogoW + 2 * TAB_PAD
-			: isSet ? lastSetTextW + 2 * TAB_PAD + 6
 			: on ? TAB_W + t->label->GetTextWidth() + 14 : TAB_W;
 		t->btn->SetSize(w, TAB_H);
 		t->box->SetSize(w, TAB_H);
@@ -229,10 +217,8 @@ void TopBarPlace()
 			t->btn->SetIconOver(NULL);
 		}
 		t->icon->SetTint(on ? look.text : look.text2);
-		t->label->SetVisible(isSet ? true : isLogo ? false : on);
-		if(isSet)
-			t->label->SetColor(on ? look.text : look.text2);
-		t->btn->SetTooltip(on || isLogo || isSet ? NULL : t->tip); // the name is written: no tooltip
+		t->label->SetVisible(isLogo ? false : on);
+		t->btn->SetTooltip(on || isLogo ? NULL : t->tip); // the name is written: no tooltip
 		if(isSet)
 		{
 			t->btn->SetPosition(screenwidth - LOOK_MARGIN - w, BAR_TOP);
@@ -240,26 +226,6 @@ void TopBarPlace()
 		}
 		t->btn->SetPosition(x, BAR_TOP);
 		x += w + (TAB_PITCH - TAB_W);
-	}
-}
-
-// every frame (GUI thread): the written "Settings" is as wide as its text now.
-// The width it had when the bar was made depended on the font and language at
-// that moment and left the word cut at the edge until the first click
-// (video of the user, 23/12)
-void TopBarCheckWidth()
-{
-	if(!wfLogo)
-		return;
-	for(int i = 0; i < tabCount; i++)
-	{
-		AreaTab *t = &tabs[i];
-		if(t->menu == MENU_SETTINGS && t->btn->IsVisible())
-		{
-			if(t->label->GetTextWidth() != lastSetTextW)
-				TopBarPlace();
-			return;
-		}
 	}
 }
 
