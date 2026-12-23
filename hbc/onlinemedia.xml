@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  WiiMC+ - Online Media list
+
+  This is the list shown in the "Online Media" area. Edit it with any text
+  editor (keep it saved as UTF-8).
+
+  WiiMC+ copies this file to onlinemedia.xml the first time it starts, if
+  onlinemedia.xml doesn't exist yet. Edit onlinemedia.xml: it is never
+  overwritten when you update WiiMC+. Delete it to get this list back.
+
+  <folder name="...">   a folder; folders can contain other folders
+  <link name="..." addr="..." />   a stream, a file or a playlist
+      name   text shown in the menu
+      addr   address: http://..., ftp://..., or a file such as smb1:/Music/list.m3u
+      type   optional: "playlist" for playlists (.m3u .pls .asx are detected
+             by their extension), "search" for a search link
+      image  optional: address of a picture shown for the link
+
+  Use plain http:// where possible: many https:// addresses don't work on
+  the Wii. Write & as &amp; inside addresses.
+-->
+<file app="WiiMC" version="3.1.0">
+
+	<!-- RiiTube (riitube.net): videos through a free service not made by WiiMC+ -->
+	<folder name="RiiTube">
+		<link name="Search" type="search" addr="http://riitube.rc24.xyz/wiimc/?q=" />
+		<link name="Most Popular" addr="http://riitube.rc24.xyz/wiimc/" />
+		<link name="Trending" addr="http://riitube.rc24.xyz/wiimc/?trending=1" />
+	</folder>
+
+	<folder name="TVBOX IPTV">
+		<link addr="http://witflixbr.atspace.cc/paste.php?raw&amp;id=1905&amp;password=JJJ" name="IPTV Publico" />
+		<link addr="http://witflixbr.atspace.cc/paste.php?raw&amp;id=370&amp;password=JJJ" name="IPTV GRUPO 1" />
+		<link addr="http://witflixbr.atspace.cc/paste.php?raw&amp;id=485&amp;password=JJJ" name="IPTV GRUPO 2" />
+		<link addr="http://witflixbr.atspace.cc/paste.php?raw&amp;id=486&amp;password=JJJ" name="IPTV GRUPO 3" />
+		<link addr="http://witflixbr.atspace.cc/paste.php?raw&amp;id=541&amp;password=JJJ" name="IPTV GRUPO 4" />
+		<link addr="http://witflixbr.atspace.cc/paste.php?raw&amp;id=542&amp;password=JJJ" name="IPTV GRUPO 5" />
+		<link addr="http://archive.org/download/wittflixmusicas/Musicas/Radios/radioBR.m3u" name="Radios BR" />
+	</folder>
+	
+	<folder name="WITFLIX">
+		<link addr="http://witflixbr.atspace.cc/paste.php?raw&amp;id=361&amp;password=JJJ" name="CATEGORIA" />
+		<link name="BUSCAR" type="search" addr="http://witflixbr.atspace.cc/busca/buscador.php?q=" />
+	</folder>
+
+</file>
