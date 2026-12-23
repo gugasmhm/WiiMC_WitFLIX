@@ -364,6 +364,9 @@ static const SettingItem pointerItems[] = {
 	{ "Power Button",        false, NULL, RemotePowerChange,    RemotePowerValue, "What the Power button of the remote does" },
 };
 
+static void UpdateCheckChange() { WiiSettings.updateCheck ^= 1; }
+static void UpdateCheckValue(char *out, int len) { V("%s", WiiSettings.updateCheck ? "On" : "Off"); }
+
 static const SettingItem generalItems[] = {
 	SECTION("Language and start"),
 	{ "Language",            false, NULL, LanguageChange,       LanguageValue, "The language of the menus and messages." },
@@ -375,9 +378,6 @@ static const SettingItem generalItems[] = {
 	SECTION("Problems"),
 	{ "Diagnostics",         false, NULL, DiagnosticsChange,    DiagnosticsValue, "Saves what happens, to send if something goes wrong." }, // user's choice: normal (to send logs)
 };
-
-static void UpdateCheckChange() { WiiSettings.updateCheck ^= 1; }
-static void UpdateCheckValue(char *out, int len) { V("%s", WiiSettings.updateCheck ? "On" : "Off"); }
 
 // Look (user 27/11: the theme and how the lists look, in a page of their own)
 static void BgPictureChange() { WiiSettings.bgPicture ^= 1; }
