@@ -367,6 +367,7 @@ static const SettingItem pointerItems[] = {
 static const SettingItem generalItems[] = {
 	SECTION("Language and start"),
 	{ "Language",            false, NULL, LanguageChange,       LanguageValue, "The language of the menus and messages." },
+	{ "Check for Updates",   false, NULL, UpdateCheckChange,    UpdateCheckValue, "Tells when a newer version is on GitHub." },
 	SECTION("Turning off"),
 	{ "Turn-off Timer",      false, NULL, SleepTimerChange,     SleepTimerValue, "Turns the Wii off after a while." },
 	{ "Inactivity Shutdown", false, NULL, InactivityChange,     InactivityValue, "If you touch nothing." },
@@ -374,6 +375,9 @@ static const SettingItem generalItems[] = {
 	SECTION("Problems"),
 	{ "Diagnostics",         false, NULL, DiagnosticsChange,    DiagnosticsValue, "Saves what happens, to send if something goes wrong." }, // user's choice: normal (to send logs)
 };
+
+static void UpdateCheckChange() { WiiSettings.updateCheck ^= 1; }
+static void UpdateCheckValue(char *out, int len) { V("%s", WiiSettings.updateCheck ? "On" : "Off"); }
 
 // Look (user 27/11: the theme and how the lists look, in a page of their own)
 static void BgPictureChange() { WiiSettings.bgPicture ^= 1; }

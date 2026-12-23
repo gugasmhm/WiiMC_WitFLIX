@@ -30,6 +30,7 @@
 #include "player_state.h" // names shared with the other menu files
 #include "errors.h"       // WII_ERROR_*, WiiErrorStoppedPlayback (docs/ERRORS.md)
 #include "wiimc.h"
+#include "versioncheck.h"
 #include "settings.h"
 #include "player.h"
 #include "input.h"      // remoteHeld
@@ -949,6 +950,7 @@ void MenuBrowse(int menu)
 	{
 		CheckFontLevel(); // names or titles in Japanese/Chinese/Korean: load the font for them
 		UpdateNotice(); // takes the notice of "+" held down when its time is over
+		VersionCheckNotice(); // WitFLIX: a newer version was found (versioncheck.cpp)
 		usleep(THREAD_SLEEP);
 
 		// DLNA Folder Memory (fix322): the folder shown is read again in the

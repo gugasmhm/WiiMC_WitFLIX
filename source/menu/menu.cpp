@@ -35,6 +35,7 @@
 #include "player_state.h"
 #include "menu_internal.h"
 #include "menu_bootscreen.h" // the start-up screen
+#include "versioncheck.h"
 #include "menu_userlists.h" // the star of the TV bar: SaveChannelPanel
 #include "userlists.h"
 #include "menu_topbar.h" // the bar of the areas, new look
@@ -1849,6 +1850,7 @@ void WiiMenu()
 	PlayerHelpersResume(HELPER_ALL, "the menu is shown");
 	BootLogEnd(); // the start-up diary is complete (fix318; only the first time counts)
 	NetStartupOver(); // the network manager: now, or when a network source is opened
+	VersionCheckStart(); // WitFLIX: the notice of a newer version
 
 	usleep(500);
 

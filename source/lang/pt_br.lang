@@ -2866,3 +2866,15 @@ msgstr "A imagem fundo.jpg da pasta do app atrás dos menus."
 
 msgid "FREE. DO NOT PAY, DO NOT RENT."
 msgstr "GRÁTIS. NÃO PAGUE, NÃO ALUGUE."
+
+msgid "Check for Updates"
+msgstr "Verificar atualizações"
+
+msgid "Tells when a newer version is on GitHub."
+msgstr "Avisa quando há uma versão nova no GitHub."
+
+msgid "New version"
+msgstr "Nova versão"
+
+msgid "WitFLIX %s is available (you have %s)."
+msgstr "O WitFLIX %s está disponível (você tem a %s)."
