@@ -1,2 +1,2 @@
-2.7.4
-Novidades: engrenagem de volta em Configuracoes. Baixe no GitHub: github.com/gugasmhm/WiiMC_WitFLIX
+2.7.5
+Novidades: Verificar agora em Configuracoes > Geral. Baixe no GitHub: github.com/gugasmhm/WiiMC_WitFLIX

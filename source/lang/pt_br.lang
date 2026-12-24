@@ -2896,3 +2896,27 @@ msgstr "Baseado no WiiMC+ de Passha64 e no WiiMC de Tantric."
 
 msgid "Free software under the GNU GPL v3."
 msgstr "Software livre sob a GNU GPL v3."
+
+msgid "Check for Updates Now"
+msgstr "Verificar agora"
+
+msgid "Looks on GitHub for a newer version and says the result."
+msgstr "Procura uma versão nova no GitHub e mostra o resultado."
+
+msgid "Checking for updates..."
+msgstr "Procurando atualizações..."
+
+msgid "Updates"
+msgstr "Atualizações"
+
+msgid "You have the latest version (%s)."
+msgstr "Você já tem a versão mais recente (%s)."
+
+msgid "The network is not available."
+msgstr "A rede não está disponível."
+
+msgid "The version file could not be read."
+msgstr "Não foi possível ler o arquivo de versão."
+
+msgid "GitHub did not answer. Check the internet and try again."
+msgstr "O GitHub não respondeu. Verifique a internet e tente de novo."

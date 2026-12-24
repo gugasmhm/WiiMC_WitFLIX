@@ -53,58 +53,104 @@ static int VersionNumber(const char *s)
 	return part[0] * 10000 + part[1] * 100 + part[2];
 }
 
-static void *VersionThread(void *arg)
+enum { VC_NONET = -1, VC_NOANSWER = -2, VC_BAD = -3, VC_SAME = 0, VC_NEW = 1 };
+
+// the whole check, on the calling thread: the network (started if nothing
+// did), the file of GitHub, the comparison. silent: no window for the network
+static int FetchLatest(bool silent, char *ver, int vlen, char *msgOut, int mlen)
 {
+	if(!NetworkReady() && !NetworkStarting())
+		InitializeNetwork(silent);
+	if(!NetworkReady())
+		return VC_NONET;
+
 	char *buf = (char *)malloc(VC_MAX + 1);
 	if(!buf)
-		return NULL;
+		return VC_NOANSWER;
+	char url[200];
+	snprintf(url, sizeof(url), "%s", VERSION_URL);
+	u32 n = http_request(url, NULL, buf, VC_MAX, silent);
+	printf("versioncheck: answer of %u bytes\n", (unsigned)n);
+	if(n == 0 || n >= VC_MAX)
+	{
+		free(buf);
+		return VC_NOANSWER;
+	}
+	buf[n] = 0;
 
+	char *nl = strpbrk(buf, "\r\n");
+	char *msg = NULL;
+	if(nl)
+	{
+		*nl++ = 0;
+		while(*nl == '\r' || *nl == '\n')
+			nl++;
+		msg = nl;
+		char *end = strpbrk(msg, "\r\n");
+		if(end)
+			*end = 0;
+	}
+	int remote = VersionNumber(buf);
+	int local = VersionNumber(APPVERSION);
+	printf("versioncheck: remote %d, installed %d\n", remote, local);
+	int ret = remote == 0 ? VC_BAD : remote > local ? VC_NEW : VC_SAME;
+	snprintf(ver, vlen, "%s", buf);
+	snprintf(msgOut, mlen, "%s", msg ? msg : "");
+	free(buf);
+	return ret;
+}
+
+static void *VersionThread(void *arg)
+{
 	for(int i = 0; i < VC_TRIES && !ExitRequested; i++)
 	{
-		sleep(10);
-		// the network starts only when something needs it (Start Network: when
-		// needed) and nothing did: the notice asks for it, silently (user 23/12:
-		// "when it enters WiiMC it does not open the internet")
-		if(!NetworkReady() && !NetworkStarting())
-			InitializeNetwork(true);
-		if(!NetworkReady())
-			continue;
-
-		char url[200];
-		snprintf(url, sizeof(url), "%s", VERSION_URL);
-		u32 n = http_request(url, NULL, buf, VC_MAX, SILENT);
-		if(n == 0 || n >= VC_MAX)
+		sleep(i == 0 ? 3 : 10);
+		char ver[24], msg[160];
+		int r = FetchLatest(true, ver, sizeof(ver), msg, sizeof(msg));
+		if(r == VC_NEW)
 		{
-			printf("versioncheck: no answer (%u)\n", (unsigned)n);
-			break; // once per start: no GitHub, no notice
-		}
-		buf[n] = 0;
-
-		char *nl = strpbrk(buf, "\r\n");
-		char *msg = NULL;
-		if(nl)
-		{
-			*nl++ = 0;
-			while(*nl == '\r' || *nl == '\n')
-				nl++;
-			msg = nl;
-			char *end = strpbrk(msg, "\r\n");
-			if(end)
-				*end = 0;
-		}
-		int remote = VersionNumber(buf);
-		int local = VersionNumber(APPVERSION);
-		printf("versioncheck: remote %d, installed %d\n", remote, local);
-		if(remote > local)
-		{
-			snprintf(vcVersion, sizeof(vcVersion), "%s", buf);
-			snprintf(vcMessage, sizeof(vcMessage), "%s", msg ? msg : "");
+			snprintf(vcVersion, sizeof(vcVersion), "%s", ver);
+			snprintf(vcMessage, sizeof(vcMessage), "%s", msg);
 			vcFound = true;
 		}
-		break;
+		if(r != VC_NONET) // an answer, or none from GitHub: once per start
+			break;
 	}
-	free(buf);
 	return NULL;
+}
+
+// Settings - General - Check for updates now: says what happened
+void VersionCheckNow()
+{
+	ShowAction(gettext("Checking for updates..."));
+	char ver[24], msg[160];
+	int r = FetchLatest(false, ver, sizeof(ver), msg, sizeof(msg));
+	CancelAction();
+
+	char text[400];
+	switch(r)
+	{
+		case VC_NEW:
+			snprintf(text, sizeof(text), gettext("WitFLIX %s is available (you have %s)."), ver, APPVERSION);
+			if(msg[0])
+			{
+				int n = strlen(text);
+				snprintf(text + n, sizeof(text) - n, "\n%s", msg);
+			}
+			break;
+		case VC_SAME:
+			snprintf(text, sizeof(text), gettext("You have the latest version (%s)."), APPVERSION);
+			break;
+		case VC_NONET:
+			snprintf(text, sizeof(text), "%s", gettext("The network is not available."));
+			break;
+		case VC_BAD:
+			snprintf(text, sizeof(text), "%s", gettext("The version file could not be read."));
+			break;
+		default:
+			snprintf(text, sizeof(text), "%s", gettext("GitHub did not answer. Check the internet and try again."));
+	}
+	WindowPrompt("Updates", text, "OK", NULL);
 }
 
 void VersionCheckStart()

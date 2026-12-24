@@ -30,6 +30,7 @@
 #include "menu_settings.h"
 #include "filelist.h" // the icons of the sections
 #include "wiimc.h"
+#include "versioncheck.h"
 #include "settings.h"
 #include "settings_table.h"
 #include "menu_screenarea.h"
@@ -376,6 +377,8 @@ static void AboutChange()
 }
 static void AboutValue(char *out, int len) { V("%s", APPVERSION); }
 
+static void UpdateNowChange() { VersionCheckNow(); }
+static void UpdateNowValue(char *out, int len) { V("%s", ""); }
 static void UpdateCheckChange() { WiiSettings.updateCheck ^= 1; }
 static void UpdateCheckValue(char *out, int len) { V("%s", WiiSettings.updateCheck ? "On" : "Off"); }
 
@@ -389,6 +392,7 @@ static const SettingItem generalItems[] = {
 	{ "Action on Exit",      false, NULL, ExitActionChange,     ExitActionValue, "What Home > Exit does." },
 	SECTION("About"),
 	{ "About",               false, NULL, AboutChange,          AboutValue, "Version, credits and the project page." },
+	{ "Check for Updates Now", false, NULL, UpdateNowChange,   UpdateNowValue, "Looks on GitHub for a newer version and says the result." },
 	SECTION("Problems"),
 	{ "Diagnostics",         false, NULL, DiagnosticsChange,    DiagnosticsValue, "Saves what happens, to send if something goes wrong." }, // user's choice: normal (to send logs)
 };

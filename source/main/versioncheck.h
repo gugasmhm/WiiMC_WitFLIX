@@ -14,5 +14,7 @@
 void VersionCheckStart();
 // menu thread, called often: shows the notice when a newer version was found
 void VersionCheckNotice();
+// Settings - General: checks now, in the menu thread, and says the result
+void VersionCheckNow();
 
 #endif
